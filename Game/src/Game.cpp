@@ -1,7 +1,16 @@
+#include "NeoGame/Game.h"
+
 #include <Neo/Engine.h>
 #include <Neo/Renderer.h>
 #include <Neo/Texture.h>
-#include <NeoGame/Game.h>
+#include "Neo/GameObject.h"
+#include "Neo/Transform.h"
+
+#include "../Components/PlayerController.h"
+#include "../Components/TestComponent.h"
+#include "../Components/TransformTest.h"
+
+#include "Tests/GameObjectTest.h"   
 
 #include <algorithm>
 #include <cmath>
@@ -12,17 +21,28 @@ namespace neogame {
         : red_(red), green_(green), blue_(blue) {
     }
 
-    bool DemoGame::Start(neo::Engine& engine) {  
-       previousTime_ = currentTime_ = 0.0f;  
+    bool DemoGame::Start(neo::Engine& engine)
+    {
+        previousTime_ = currentTime_ = 0.0f;
 
-       texture = engine.GetRenderer().LoadTexture("Resources/Textures/test.png");  
+        texture = engine.GetRenderer().LoadTexture("Resources/Textures/test.png");
 
-       return true;  
+        player_.AddComponent<neo::Transform>();
+        playerController_ = player_.AddComponent<neogame::PlayerController>();
+
+        player_.Start();
+
+        if (!neogame::TestGameObject())
+            LOG_WARN("Some GameObject tests failed.");
+
+        return true;
     }
 
     void DemoGame::FixedUpdate(neo::Engine&, float seconds) {
         previousTime_ = currentTime_;
         currentTime_ += seconds;
+
+        player_.FixedUpdate(seconds);
     }
 
     void DemoGame::Render(neo::Engine& engine) {

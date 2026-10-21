@@ -65,10 +65,13 @@ FetchContent_MakeAvailable(SDL3_image)
 
 add_library(Game STATIC Game/src/Game.cpp)
 
-add_library(Engine SHARED 
-	Engine/src/Engine.cpp
-	Engine/src/Renderer.cpp
-	Engine/src/TextureSDL.cpp
+add_library(Engine SHARED
+    Engine/src/Engine.cpp
+    Engine/src/Renderer.cpp
+    Engine/src/TextureSDL.cpp
+    Engine/include/Neo/Component.h
+    Engine/include/Neo/GameObject.h
+    Engine/include/Neo/Transform.h
 )
 
 add_library(Log STATIC Log/src/Log.cpp)

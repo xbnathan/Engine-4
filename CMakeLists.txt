@@ -1,8 +1,21 @@
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.25)
 
-project(NeoGrengine)
+project(NeoGrengine LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include(FetchContent)
+
+file(GLOB_RECURSE NEO_RESOURCE_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Resources/*")
+set(NEO_RESOURCE_ZIP "${CMAKE_CURRENT_BINARY_DIR}/Resources.zip")
+add_custom_command(OUTPUT "${NEO_RESOURCE_ZIP}"
+    COMMAND ${CMAKE_COMMAND} -E tar cf "${NEO_RESOURCE_ZIP}" --format=zip -- Resources
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    DEPENDS ${NEO_RESOURCE_FILES}
+    VERBATIM
+)
+add_custom_target(NeoResources DEPENDS "${NEO_RESOURCE_ZIP}")
 
 # SDL3
 # We want to build SDL3 as a shared library (DLL), and we don't need the static library, tests, or examples.
@@ -24,17 +37,6 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(SDL3)
 
-# 
-# 
-set(SPDLOG_BUILD_SHARED OFF CACHE BOOL "Build static SPDLOG" FORCE)
-set(SPDLOG_BUILD_PIC ON CACHE BOOL "Enable position independent code" FORCE)
-
-set(SPDLOG_TESTS OFF CACHE BOOL "Do not build SPDLOG tests" FORCE)
-set(SPDLOG_EXAMPLES OFF CACHE BOOL "Do not build SPDLOG examples" FORCE)
-set(SPDLOG_BUILD_BENCH OFF CACHE BOOL "Do not build SPDLOG benchmarks" FORCE)
-
-# 
-# 
 FetchContent_Declare(
 	spdlog
 	GIT_REPOSITORY https://github.com/gabime/spdlog.git
@@ -44,26 +46,38 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(spdlog)
 
-set(DAV1D_ASM OFF CACHE BOOL "Disable dav1d assembly" FORCE)
-set(AOM_TARGET_CPU generic CACHE STRING "Disable libaom assembly optimisations" FORCE)
-set(SDLIMAGE_AVIF OFF CACHE BOOL "Disable AVIF support" FORCE)
-
-set(ENABLE_NASM OFF CACHE BOOL "Disable NASM" FORCE)
-set(ENABLE_YASM OFF CACHE BOOL "Disable YASM" FORCE)
-
-set(SDL3IMAGE_SHARED ON CACHE BOOL "Build SDL3_image shared library" FORCE)
-set(SDL3IMAGE_STATIC OFF CACHE BOOL "Do not build SDL3_image static library" FORCE)
+set(SDLIMAGE_AVIF OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_JPG ON CACHE BOOL "" FORCE)
+set(SDLIMAGE_WEBP OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_TIF OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_JXL OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_PNG ON CACHE BOOL "" FORCE)
+set(SDLIMAGE_BACKEND_STB ON CACHE BOOL "" FORCE)
+set(SDLIMAGE_VENDORED OFF CACHE BOOL "" FORCE)
+set(SDLIMAGE_AVIF OFF CACHE BOOL "" FORCE)
 
 FetchContent_Declare(
     SDL3_image
     GIT_REPOSITORY https://github.com/libsdl-org/SDL_image.git
     GIT_TAG release-3.4.8
     GIT_SHALLOW TRUE
+    GIT_SUBMODULES ""
 )
 
 FetchContent_MakeAvailable(SDL3_image)
 
-add_library(Game STATIC Game/src/Game.cpp)
+# miniz supplies ZIP reading.
+FetchContent_Declare(miniz
+    GIT_REPOSITORY https://github.com/richgel999/miniz.git
+    GIT_TAG 3.1.0
+    GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(miniz)
+
+add_library(Game STATIC 
+    Game/src/Game.cpp
+    Game/Systems/CollisionSystem.cpp
+)
 
 add_library(Engine SHARED
     Engine/src/Engine.cpp
@@ -72,6 +86,12 @@ add_library(Engine SHARED
     Engine/include/Neo/Component.h
     Engine/include/Neo/GameObject.h
     Engine/include/Neo/Transform.h
+    Engine/src/Input.cpp
+
+    Engine/src/ResourceManager.cpp
+    Engine/src/DFS.cpp
+    Engine/src/ZFS.cpp
+    Engine/src/VFS.cpp
 )
 
 add_library(Log STATIC Log/src/Log.cpp)
@@ -117,10 +137,24 @@ target_link_libraries(NeoGame PRIVATE Game)
 
 target_link_libraries(NeoEditor PRIVATE Game)
 
+target_link_libraries(Engine PRIVATE SDL3::SDL3 SDL3_image::SDL3_image miniz)
+
 target_compile_definitions(Engine PRIVATE ENGINE_BUILD_DLL )
 
-if(WIN32)
-    foreach(app_target IN ITEMS NeoGame NeoEditor)
+foreach(app_target IN ITEMS NeoGame NeoEditor)
+    add_custom_target(${app_target}Resources
+        COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${app_target}>"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_CURRENT_SOURCE_DIR}/Resources" "$<TARGET_FILE_DIR:${app_target}>/Resources"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${NEO_RESOURCE_ZIP}" "$<TARGET_FILE_DIR:${app_target}>/Resources.zip"
+        DEPENDS NeoResources
+        VERBATIM
+    )
+
+    add_dependencies(${app_target} ${app_target}Resources)
+
+    if(WIN32)
         add_custom_command(TARGET ${app_target} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy
                 "$<TARGET_RUNTIME_DLLS:${app_target}>"
@@ -129,19 +163,18 @@ if(WIN32)
             VERBATIM
             COMMENT "Staging runtime DLL dependencies for ${app_target}"
         )
-    endforeach()
-endif()
 
-add_custom_command(TARGET NeoGame POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_SOURCE_DIR}/Game/Resources"
-        "$<TARGET_FILE_DIR:NeoGame>/Resources"
-)
+        add_custom_command(TARGET ${app_target} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "$<TARGET_FILE:SDL3::SDL3>" "$<TARGET_FILE_DIR:${app_target}>"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "$<TARGET_FILE:SDL3_image::SDL3_image>" "$<TARGET_FILE_DIR:${app_target}>"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "$<TARGET_FILE:miniz>" "$<TARGET_FILE_DIR:${app_target}>"
+            VERBATIM
+        )
+    endif()
+endforeach()
 
-add_custom_command(TARGET NeoEditor POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_SOURCE_DIR}/Game/Resources"
-        "$<TARGET_FILE_DIR:NeoEditor>/Resources"
-)
 
 

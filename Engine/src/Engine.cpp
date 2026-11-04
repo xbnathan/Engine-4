@@ -1,6 +1,9 @@
-﻿
-#include <Neo/Engine.h>
+﻿#include <Neo/Engine.h>
 #include <Neo/Renderer.h>
+#include <Neo/Input.h>
+#include <Neo/VFS.h>
+#include <Neo/ResourceManager.h>
+
 #include <SDL3/SDL.h>
 
 #include <algorithm>
@@ -25,12 +28,17 @@ namespace neo {
             };
 
         std::unique_ptr<SDL_Window, WindowDeleter> window;
-        std::unique_ptr<neo::Renderer> renderer;
 
         bool running = false;
         bool sdlInitialised = false;
         bool quit = false;
         bool vsyncEnabled = false;
+
+        VFS fileSystem;
+        std::filesystem::path basePath;
+        std::unique_ptr<Renderer> renderer;
+        std::unique_ptr<ResourceManager> resources;
+        std::unique_ptr<Input> inputSystem;
 
         ~Impl() { Shutdown(); }
 
@@ -54,6 +62,16 @@ namespace neo {
 
     Engine::Engine() : impl_(std::make_unique<Impl>()) {}
     Engine::~Engine() = default;
+
+    Renderer& Engine::Graphics() noexcept { return *impl_->renderer; }
+
+    Input& Engine::InputSystem() noexcept { return *impl_->inputSystem; }
+
+    VFS& Engine::FileSystem() noexcept { return impl_->fileSystem; }
+
+    ResourceManager& Engine::Resources() noexcept { return *impl_->resources; }
+
+    const std::filesystem::path& Engine::BasePath() const noexcept { return impl_->basePath; }
 
     //This is mostly SDL boilerplate. Don't worry about it too much.
     bool Engine::Initialise(const char* title, int width, int height) {
@@ -82,6 +100,8 @@ namespace neo {
             impl_->Shutdown();
             return false;
         }
+
+        impl_->resources = std::make_unique<ResourceManager>(impl_->fileSystem, *impl_->renderer);
 
         return true;
     }
@@ -143,30 +163,7 @@ namespace neo {
         }
         return result;
     }
-
-    Renderer& Engine::GetRenderer() noexcept
-    {
-        return *impl_->renderer;
-    }
-
-   /* void Engine::DrawRect()
-    {
-        SDL_FRect rect;
-        rect.h = 100.f;
-		rect.w = 100.f;
-		rect.x = 50.f;
-		rect.y = 50.f;
-
-		SDL_SetRenderDrawColor(impl_->renderer.get(), 255, 0, 0, 255);
-		SDL_RenderFillRect(impl_->renderer.get(), &rect);
-    };*/
     
-
     void Engine::Quit() noexcept { impl_->quit = true; }
-
-    void Engine::Clear(std::uint8_t red, std::uint8_t green, std::uint8_t blue)
-    {
-        impl_->renderer->Clear(red, green, blue);
-    }
 
 }

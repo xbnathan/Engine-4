@@ -58,27 +58,27 @@ namespace neo {
         SDL_RenderPresent(impl_->renderer.get());
     }
 
-    Texture* Renderer::LoadTexture(const std::string& path)
+    std::unique_ptr<Texture> Renderer::CreateTexture(const std::vector<std::byte>& bytes)
     {
-        auto it = textures_.find(path);
+        // IMG_LoadTexture takes a real filename. 
+        // A ZIP entry isn't a file on disk, so we let SDL_image read the bytes already supplied by the VFS.
+        if (bytes.empty())
+            throw std::runtime_error("Texture data is empty");
+        SDL_IOStream* stream = SDL_IOFromConstMem(bytes.data(), bytes.size());
+        if (!stream)
+            throw std::runtime_error("Cannot create texture stream: " + std::string(SDL_GetError()));
 
-        if (it != textures_.end()) {
-            return it->second.get();
+        SDL_Texture* texture = IMG_LoadTexture_IO(impl_->renderer.get(), stream, true);
+
+        if (!texture)
+        {
+            throw std::runtime_error(
+                "Failed to create texture: " + std::string(SDL_GetError())
+            );
         }
 
-        SDL_Texture* sdlTexture =
-            IMG_LoadTexture(impl_->renderer.get(), path.c_str());
-
-        if (!sdlTexture) {
-            throw std::runtime_error(SDL_GetError());
-        }
-
-        auto tex = std::make_unique<TextureSDL>(sdlTexture);
-        Texture* texPtr = tex.get();
-
-        textures_[path] = std::move(tex);
-
-        return texPtr;
+        // The wrapper takes ownership of the native texture, returning it through the abstract texture interface.
+        return std::make_unique<TextureSDL>(texture);
     }
 
     void Renderer::DrawSpriteImmediate(const Texture& tex, Rect rect)

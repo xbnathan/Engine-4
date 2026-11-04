@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <filesystem>
 
 #if defined(_WIN32) && defined(ENGINE_BUILD_DLL)
 #  define ENGINE_API __declspec(dllexport)
@@ -15,6 +16,9 @@ namespace neo {
 
     class Renderer;
     class ENGINE_API Engine;
+    class Input;
+    class VFS;
+    class ResourceManager;
     
     // Application is what the end developer builds to use your engine.
     // Its lifetime is managed by the engine. The end developer respondes to the calls to Start, Render, etc
@@ -39,16 +43,15 @@ namespace neo {
         Engine(Engine&&) = delete;
         Engine& operator=(Engine&&) = delete;
 
+        [[nodiscard]] Renderer& Graphics() noexcept;
+        [[nodiscard]] Input& InputSystem() noexcept;
+        [[nodiscard]] VFS& FileSystem() noexcept;
+        [[nodiscard]] ResourceManager& Resources() noexcept;
+        [[nodiscard]] const std::filesystem::path& BasePath() const noexcept;
+
         bool    Initialise(const char* title, int width = 640, int height = 480);
         int     Run(Application& application);
-
-		Renderer& GetRenderer() noexcept;
-        /*void DrawRect();*/
-
         void    Quit() noexcept;
-
-        // We don't have a renderer yet, so we'll just clear here.
-        void    Clear(std::uint8_t red, std::uint8_t green, std::uint8_t blue);
 
     private:
 		// The specifics of our engine implementation are hidden in Impl. 

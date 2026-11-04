@@ -1,5 +1,5 @@
 #pragma once
-
+#include <cmath>
 #include "Neo/Component.h"
 #include "Neo/GameObject.h"
 #include "Neo/Transform.h"
@@ -30,12 +30,25 @@ namespace neogame {
             if (!transform)
                 return;
 
+            neo::Vector2 direction{ 0.0f, 0.0f };
+
+            if (moveUp)    direction.y -= 1.0f;
+            if (moveDown)  direction.y += 1.0f;
+            if (moveLeft)  direction.x -= 1.0f;
+            if (moveRight) direction.x += 1.0f;
+
+            float length = std::sqrt(direction.x * direction.x + direction.y * direction.y);
+
+            if (length > 0.0f)
+            {
+                direction.x /= length;
+                direction.y /= length;
+            }
+
             neo::Vector2 position = transform->GetPosition();
 
-            if (moveUp)    position.y -= moveSpeed * deltaTime;
-            if (moveDown)  position.y += moveSpeed * deltaTime;
-            if (moveLeft)  position.x -= moveSpeed * deltaTime;
-            if (moveRight) position.x += moveSpeed * deltaTime;
+            position.x += direction.x * moveSpeed * deltaTime;
+            position.y += direction.y * moveSpeed * deltaTime;
 
             transform->SetPosition(position);
         }

@@ -1,11 +1,11 @@
 #pragma once
-#include <Neo/Engine.h>
+#include <engine4/Engine.h>
 
 #include <map>
 #include <memory>
 #include <string>
 
-namespace neo {
+namespace engine4 {
 
     class Renderer;
     class Texture;

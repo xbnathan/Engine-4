@@ -1,10 +1,10 @@
 #pragma once
 
-#include <Neo/Component.h>
+#include <engine4/Component.h>
 
-namespace neogame {
+namespace engine4game {
 
-    class TestComponent : public neo::Component
+    class TestComponent : public engine4::Component
     {
     public:
         int updateCount = 0;

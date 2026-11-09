@@ -1,10 +1,13 @@
-#include <Neo/Renderer.h>
-#include <Neo/Texture.h>
-#include <Neo/TextureSDL.h>
+#include <engine4/Renderer.h>
+#include <engine4/Texture.h>
+#include <engine4/TextureSDL.h>
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 #include <stdexcept>
-namespace neo {
+#include "imgui.h"
+#include "imgui_impl_sdl3.h"
+#include "imgui_impl_sdlrenderer3.h"
+namespace engine4 {
 
 	struct Renderer::Impl {
         Impl(SDL_Window* window)
@@ -20,6 +23,12 @@ namespace neo {
             }
 
             vsyncEnabled = true;
+
+            IMGUI_CHECKVERSION();
+            ImGui::CreateContext();
+           
+            ImGui_ImplSDL3_InitForSDLRenderer(window, renderer.get());
+            ImGui_ImplSDLRenderer3_Init(renderer.get());
         }
 		// Custom deleter for SDL_Renderer
 		// We can't just delete the SDL_Renderer. SDL wants us to call SDL_DestroyRenderer, so we make a custom deleter here.
@@ -27,13 +36,12 @@ namespace neo {
 			void operator()(SDL_Renderer* renderer) const noexcept { SDL_DestroyRenderer(renderer); }
 		};
 		std::unique_ptr<SDL_Renderer, RendererDeleter> renderer;
-		bool vsyncEnabled = false;
+        bool vsyncEnabled = false;
 	};
 
 	Renderer::Renderer(SDL_Window* window) : 
 		impl_(std::make_unique<Impl>(window))
 	{
-
 	}
 	Renderer::~Renderer() = default;
 
@@ -44,6 +52,10 @@ namespace neo {
 
     void Renderer::BeginFrame()
     {
+        ImGui_ImplSDLRenderer3_NewFrame();
+        ImGui_ImplSDL3_NewFrame();
+        ImGui::NewFrame();
+
         if (!SDL_SetRenderDrawColor(impl_->renderer.get(), 0, 0, 0, 255)) {
             throw std::runtime_error(SDL_GetError());
         }
@@ -55,6 +67,13 @@ namespace neo {
 
     void Renderer::PresentFrame()
     {
+        ImGui::Render();
+
+        ImGui_ImplSDLRenderer3_RenderDrawData(
+            ImGui::GetDrawData(),
+            impl_->renderer.get()
+        );
+
         SDL_RenderPresent(impl_->renderer.get());
     }
 

@@ -13,7 +13,7 @@
       "variables": [
         {
           "name": "CMAKE_INSTALL_PREFIX",
-          "value": "C:/Dev/NeoGrengine_W1/out/install/x64-debug",
+          "value": "C:/Dev/engine4Grengine_W1/out/install/x64-debug",
           "type": "PATH"
         }
       ]

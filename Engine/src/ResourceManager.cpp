@@ -1,11 +1,11 @@
-#include <Neo/ResourceManager.h>
-#include <Neo/Renderer.h>
-#include <Neo/Texture.h>
-#include <Neo/VFS.h>
+#include <engine4/ResourceManager.h>
+#include <engine4/Renderer.h>
+#include <engine4/Texture.h>
+#include <engine4/VFS.h>
 #include "FilePathUtil.h"
 #include <utility>
 
-namespace neo {
+namespace engine4 {
 
     ResourceManager::ResourceManager(VFS& files, Renderer& renderer)
         : files_(files), renderer_(renderer) {

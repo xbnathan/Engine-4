@@ -1,12 +1,12 @@
 #pragma once
 
-#include <Neo/GameObject.h>
-#include <Neo/Transform.h>
+#include <engine4/GameObject.h>
+#include <engine4/Transform.h>
 #include <../Components/TestComponent.h>
 #include <../Components/TransformTest.h>
 #include <Log.h>
 
-namespace neogame {
+namespace engine4game {
     inline bool Check(bool condition, const char* message)
     {
         if (condition)
@@ -21,12 +21,12 @@ namespace neogame {
         return condition;
     }
 
-    class RemoveRequest : public neo::Component
+    class RemoveRequest : public engine4::Component
     {
     public:
         void Update(float deltaTime) override
         {
-            gameObject->RemoveComponent<neogame::TestComponent>();
+            gameObject->RemoveComponent<engine4game::TestComponent>();
         }
     };
 
@@ -34,12 +34,12 @@ namespace neogame {
     {
         LOG_ENGINE_INFO("Testing component removal.");
 
-        neo::GameObject object;
-        object.AddComponent<neogame::TestComponent>();
+        engine4::GameObject object;
+        object.AddComponent<engine4game::TestComponent>();
 
-        bool foundBefore = object.GetComponent<neogame::TestComponent>() != nullptr;
-        bool removed = object.RemoveComponent<neogame::TestComponent>();
-        bool foundAfter = object.GetComponent<neogame::TestComponent>() != nullptr;
+        bool foundBefore = object.GetComponent<engine4game::TestComponent>() != nullptr;
+        bool removed = object.RemoveComponent<engine4game::TestComponent>();
+        bool foundAfter = object.GetComponent<engine4game::TestComponent>() != nullptr;
 
         bool passed = true;
 
@@ -54,16 +54,16 @@ namespace neogame {
     {
         LOG_ENGINE_INFO("Testing removal during update.");
 
-        neo::GameObject object;
+        engine4::GameObject object;
 
-        object.AddComponent<neogame::RemoveRequest>();
-        object.AddComponent<neogame::TestComponent>();
+        object.AddComponent<engine4game::RemoveRequest>();
+        object.AddComponent<engine4game::TestComponent>();
 
         object.Start();
         object.Update(1.0f);
 
         bool removed =
-            object.GetComponent<neogame::TestComponent>() == nullptr;
+            object.GetComponent<engine4game::TestComponent>() == nullptr;
 
         return Check(
             removed,
@@ -74,19 +74,19 @@ namespace neogame {
     {
         LOG_ENGINE_INFO("Starting GameObject tests.");
 
-        neo::GameObject object;
+        engine4::GameObject object;
 
-        auto* transform = object.AddComponent<neo::Transform>();
-        auto* test = object.AddComponent<neogame::TestComponent>();
-        object.AddComponent<neogame::TransformTest>();
+        auto* transform = object.AddComponent<engine4::Transform>();
+        auto* test = object.AddComponent<engine4game::TestComponent>();
+        object.AddComponent<engine4game::TransformTest>();
 
         bool passed = true;
         passed &= TestRemoveComponent();
         passed &= TestRemoveDuringUpdate();
 
-        passed &= Check(object.GetComponent<neo::Transform>() == transform, "GetComponent gets Transform");
+        passed &= Check(object.GetComponent<engine4::Transform>() == transform, "GetComponent gets Transform");
 
-        passed &= Check(object.GetComponent<neogame::TestComponent>() == test, "GetComponent gets TestComponent");
+        passed &= Check(object.GetComponent<engine4game::TestComponent>() == test, "GetComponent gets TestComponent");
 
         object.Start();
         object.Update(1.0f);

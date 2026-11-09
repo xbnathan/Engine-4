@@ -1,15 +1,20 @@
 #pragma once
 #include <cmath>
-#include "Neo/Component.h"
-#include "Neo/GameObject.h"
-#include "Neo/Transform.h"
 
-namespace neogame {
+#include "engine4/Component.h"
+#include "engine4/GameObject.h"
+#include "engine4/Transform.h"
 
-    class PlayerController : public neo::Component
+#include "PhysicsComponent.h"
+#include <box2d/box2d.h>
+#include <Log.h>
+
+namespace engine4game {
+
+    class PlayerController : public engine4::Component
     {
     private:
-        neo::Transform* transform = nullptr;
+        engine4game::PhysicsComponent* physics = nullptr;
 
         bool moveUp = false;
         bool moveDown = false;
@@ -18,24 +23,28 @@ namespace neogame {
 
         float moveSpeed = 200.0f;
 
+        bool jumpPressed = false;
+        bool wasJumpPressed = false;
+
+        float jumpForce = 200.0f;
+
     public:
         void Start() override
         {
             if (gameObject)
-                transform = gameObject->GetComponent<neo::Transform>();
+                physics = gameObject->GetComponent<engine4game::PhysicsComponent>();
         }
 
         void Update(float deltaTime) override
         {
-            if (!transform)
+            if (!physics || !b2Body_IsValid(physics->bodyId))
                 return;
 
-            neo::Vector2 direction{ 0.0f, 0.0f };
+            engine4::Vector2 direction{ 0.0f, 0.0f };
 
-            if (moveUp)    direction.y -= 1.0f;
-            if (moveDown)  direction.y += 1.0f;
             if (moveLeft)  direction.x -= 1.0f;
             if (moveRight) direction.x += 1.0f;
+            if (moveDown)  direction.y += 1.0f;
 
             float length = std::sqrt(direction.x * direction.x + direction.y * direction.y);
 
@@ -45,12 +54,18 @@ namespace neogame {
                 direction.y /= length;
             }
 
-            neo::Vector2 position = transform->GetPosition();
+            b2Vec2 velocity = b2Body_GetLinearVelocity(physics->bodyId);
 
-            position.x += direction.x * moveSpeed * deltaTime;
-            position.y += direction.y * moveSpeed * deltaTime;
+            velocity.x = direction.x * moveSpeed;
 
-            transform->SetPosition(position);
+            if (moveUp && !wasJumpPressed)
+            {
+                velocity.y = -jumpForce;
+            }
+
+            wasJumpPressed = moveUp;
+
+            b2Body_SetLinearVelocity(physics->bodyId, velocity);
         }
 
         void SetMovementInput(bool up, bool down, bool left, bool right)

@@ -1,4 +1,4 @@
-#include <Neo/ZFS.h>
+#include <engine4/ZFS.h>
 #include "FilePathUtil.h"
 
 #include <miniz.h>
@@ -6,7 +6,7 @@
 #include <limits>
 #include <stdexcept>
 
-namespace neo {
+namespace engine4 {
 
     struct ZFS::Impl {
         mz_zip_archive archive{};

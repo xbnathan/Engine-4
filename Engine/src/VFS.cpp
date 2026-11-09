@@ -1,10 +1,10 @@
-#include <Neo/VFS.h>
+#include <engine4/VFS.h>
 #include "FilePathUtil.h"
 
 #include <stdexcept>
 #include <utility>
 
-namespace neo {
+namespace engine4 {
 
     void VFS::Mount(
         const std::string& name,

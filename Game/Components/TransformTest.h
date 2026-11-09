@@ -1,28 +1,28 @@
 #pragma once
 
-#include <Neo/Component.h>
-#include <Neo/GameObject.h>
-#include <Neo/Transform.h>
+#include <engine4/Component.h>
+#include <engine4/GameObject.h>
+#include <engine4/Transform.h>
 
-namespace neogame {
+namespace engine4game {
 
-    class TransformTest : public neo::Component
+    class TransformTest : public engine4::Component
     {
     private:
-        neo::Transform* transform = nullptr;
+        engine4::Transform* transform = nullptr;
 
     public:
         void Start() override
         {
             if (gameObject)
-                transform = gameObject->GetComponent<neo::Transform>();
+                transform = gameObject->GetComponent<engine4::Transform>();
         }
 
         void Update(float deltaTime) override
         {
             if (transform)
             {
-                neo::Vector2 position = transform->GetPosition();
+                engine4::Vector2 position = transform->GetPosition();
                 position.x += 1.0f * deltaTime;
                 transform->SetPosition(position);
             }

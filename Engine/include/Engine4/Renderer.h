@@ -1,5 +1,5 @@
 #pragma once
-#include <Neo/Engine.h>
+#include <engine4/Engine.h>
 
 #include <memory>
 #include <string>
@@ -7,9 +7,9 @@
 #include <unordered_map>
 #include <cstdint>
 
-class SDL_Window;
+struct SDL_Window;
 
-namespace neo {
+namespace engine4 {
 
 	class Texture;
 
@@ -42,5 +42,7 @@ namespace neo {
 		// https://en.cppreference.com/cpp/language/pimpl
 		struct Impl;
 		std::unique_ptr<Impl> impl_;
+
+		SDL_Window* window = nullptr;
 	};
 }

@@ -31,7 +31,7 @@ FMT_BEGIN_NAMESPACE
 #if FMT_SAFE_DURATION_CAST
 
 // For conversion between std::chrono::durations without undefined
-// behaviour or erroneous results.
+// behaviour or erroengine4us results.
 // This is a stripped down version of duration_cast, for inclusion in fmt.
 // See https://github.com/pauldreik/safe_duration_cast
 //

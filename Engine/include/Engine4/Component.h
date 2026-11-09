@@ -1,6 +1,6 @@
 #pragma once
 
-namespace neo {
+namespace engine4 {
     class GameObject;
 
     class Component

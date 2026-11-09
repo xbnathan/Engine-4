@@ -2,16 +2,16 @@
 #include "../Components/CollisionComponent.h"
 #include <Log.h>
 
-namespace neogame {
+namespace engine4game {
 
-    void CollisionSystem::Update(const std::vector<neo::GameObject*>& objects)
+    void CollisionSystem::Update(const std::vector<engine4::GameObject*>& objects)
     {
         for (size_t i = 0; i < objects.size(); i++)
         {
             for (size_t j = i + 1; j < objects.size(); j++)
             {
-                neo::GameObject* a = objects[i];
-                neo::GameObject* b = objects[j];
+                engine4::GameObject* a = objects[i];
+                engine4::GameObject* b = objects[j];
 
                 if (CheckCollision(a, b))
                 {
@@ -22,13 +22,13 @@ namespace neogame {
         }
     }
 
-    bool CollisionSystem::CheckCollision(neo::GameObject* a, neo::GameObject* b) {
+    bool CollisionSystem::CheckCollision(engine4::GameObject* a, engine4::GameObject* b) {
 
-        auto* collisionA = a->GetComponent<neogame::CollisionComponent>();
-        auto* collisionB = b->GetComponent<neogame::CollisionComponent>();
+        auto* collisionA = a->GetComponent<engine4game::CollisionComponent>();
+        auto* collisionB = b->GetComponent<engine4game::CollisionComponent>();
 
-        auto* transformA = a->GetComponent<neo::Transform>();
-        auto* transformB = b->GetComponent<neo::Transform>();
+        auto* transformA = a->GetComponent<engine4::Transform>();
+        auto* transformB = b->GetComponent<engine4::Transform>();
 
         if (!collisionA || !collisionB || !transformA || !transformB)
             return false;
@@ -36,11 +36,11 @@ namespace neogame {
         if (!collisionA->enabled || !collisionB->enabled)
             return false;
 
-        neo::Vector2 posA = transformA->GetPosition() + collisionA->offset;
-        neo::Vector2 posB = transformB->GetPosition() + collisionB->offset;
+        engine4::Vector2 posA = transformA->GetPosition() + collisionA->offset;
+        engine4::Vector2 posB = transformB->GetPosition() + collisionB->offset;
 
-        neo::Vector2 sizeA = transformA->GetScale();
-        neo::Vector2 sizeB = transformB->GetScale();
+        engine4::Vector2 sizeA = transformA->GetScale();
+        engine4::Vector2 sizeB = transformB->GetScale();
 
         return (
             posA.x < posB.x + sizeB.x && posA.x + sizeA.x > posB.x &&

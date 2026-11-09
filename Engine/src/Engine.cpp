@@ -1,8 +1,8 @@
-﻿#include <Neo/Engine.h>
-#include <Neo/Renderer.h>
-#include <Neo/Input.h>
-#include <Neo/VFS.h>
-#include <Neo/ResourceManager.h>
+﻿#include <engine4/Engine.h>
+#include <engine4/Renderer.h>
+#include <engine4/Input.h>
+#include <engine4/VFS.h>
+#include <engine4/ResourceManager.h>
 
 #include <SDL3/SDL.h>
 
@@ -12,8 +12,9 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <imgui_impl_sdl3.h>
 
-namespace neo {
+namespace engine4 {
     namespace {
         constexpr double fixedStepTime = 1.0 / 60.0;
     }
@@ -53,6 +54,8 @@ namespace neo {
         void PollEvents() {
             SDL_Event event;
             while (SDL_PollEvent(&event)) {
+                ImGui_ImplSDL3_ProcessEvent(&event);
+
                 if (event.type == SDL_EVENT_QUIT || event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) {
                     quit = true;
                 }
@@ -91,7 +94,7 @@ namespace neo {
 
         try {
             impl_->renderer =
-                std::make_unique<neo::Renderer>(impl_->window.get());
+                std::make_unique<engine4::Renderer>(impl_->window.get());
         }
 
         catch (const std::exception& error) {

@@ -1,21 +1,21 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(NeoGrengine LANGUAGES CXX)
+project(Engine4 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include(FetchContent)
 
-file(GLOB_RECURSE NEO_RESOURCE_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Resources/*")
-set(NEO_RESOURCE_ZIP "${CMAKE_CURRENT_BINARY_DIR}/Resources.zip")
-add_custom_command(OUTPUT "${NEO_RESOURCE_ZIP}"
-    COMMAND ${CMAKE_COMMAND} -E tar cf "${NEO_RESOURCE_ZIP}" --format=zip -- Resources
+file(GLOB_RECURSE engine4_RESOURCE_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Resources/*")
+set(ENGINE4_RESOURCE_ZIP "${CMAKE_CURRENT_BINARY_DIR}/Resources.zip")
+add_custom_command(OUTPUT "${ENGINE4_RESOURCE_ZIP}"
+    COMMAND ${CMAKE_COMMAND} -E tar cf "${ENGINE4_RESOURCE_ZIP}" --format=zip -- Resources
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-    DEPENDS ${NEO_RESOURCE_FILES}
+    DEPENDS ${ENGINE4_RESOURCE_FILES}
     VERBATIM
 )
-add_custom_target(NeoResources DEPENDS "${NEO_RESOURCE_ZIP}")
+add_custom_target(Engine4Resources DEPENDS "${ENGINE4_RESOURCE_ZIP}")
 
 # SDL3
 # We want to build SDL3 as a shared library (DLL), and we don't need the static library, tests, or examples.
@@ -74,30 +74,59 @@ FetchContent_Declare(miniz
 )
 FetchContent_MakeAvailable(miniz)
 
+FetchContent_Declare(
+    box2d
+    GIT_REPOSITORY https://github.com/erincatto/box2d
+    GIT_TAG v3.2.0
+    GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(box2d)
+
+FetchContent_Declare(
+    imgui
+    GIT_REPOSITORY https://github.com/ocornut/imgui
+    GIT_TAG v1.93.0
+    GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(imgui)
+
+
 add_library(Game STATIC 
     Game/src/Game.cpp
     Game/Systems/CollisionSystem.cpp
+    Game/Systems/PhysicsSystem.cpp
 )
 
 add_library(Engine SHARED
     Engine/src/Engine.cpp
     Engine/src/Renderer.cpp
     Engine/src/TextureSDL.cpp
-    Engine/include/Neo/Component.h
-    Engine/include/Neo/GameObject.h
-    Engine/include/Neo/Transform.h
+    Engine/include/Engine4/Component.h
+    Engine/include/Engine4/GameObject.h
+    Engine/include/Engine4/Transform.h
     Engine/src/Input.cpp
 
     Engine/src/ResourceManager.cpp
     Engine/src/DFS.cpp
     Engine/src/ZFS.cpp
     Engine/src/VFS.cpp
+
+    ${imgui_SOURCE_DIR}/imgui.cpp
+    ${imgui_SOURCE_DIR}/imgui_draw.cpp
+    ${imgui_SOURCE_DIR}/imgui_tables.cpp
+    ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlrenderer3.cpp
 )
 
-add_library(Log STATIC Log/src/Log.cpp)
+set_target_properties(Engine PROPERTIES
+    WINDOWS_EXPORT_ALL_SYMBOLS ON
+)
 
-add_executable(NeoGame GameApp/src/NeoGame.cpp)
-add_executable(NeoEditor EditorApp/src/NeoEditor.cpp)
+add_library(Log SHARED Log/src/Log.cpp)
+
+add_executable(Engine4Game GameApp/src/Engine4Game.cpp)
+add_executable(Engine4Editor EditorApp/src/Engine4Editor.cpp)
 
 target_include_directories(Engine PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
 
@@ -121,34 +150,45 @@ target_include_directories(Log PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/Engine/include
 )
 
-target_link_libraries(Engine PRIVATE
-    SDL3::SDL3
-    SDL3_image::SDL3_image
-    spdlog::spdlog
+target_include_directories(Engine PUBLIC
+    ${imgui_SOURCE_DIR}
+    ${imgui_SOURCE_DIR}/backends
 )
 
 target_link_libraries(Log PUBLIC spdlog::spdlog)
 
-target_link_libraries(Game PUBLIC Engine)
+target_link_libraries(Game PUBLIC 
+    Engine 
+)
 
 target_link_libraries(Engine PUBLIC Log)
 
-target_link_libraries(NeoGame PRIVATE Game)
+target_link_libraries(Engine4Game PRIVATE Game)
 
-target_link_libraries(NeoEditor PRIVATE Game)
+target_link_libraries(Engine4Editor PRIVATE Game)
 
-target_link_libraries(Engine PRIVATE SDL3::SDL3 SDL3_image::SDL3_image miniz)
+target_link_libraries(Engine PRIVATE
+    spdlog::spdlog
+    miniz
+)
+
+target_link_libraries(Engine PUBLIC 
+    box2d
+    SDL3::SDL3
+    SDL3_image::SDL3_image
+)
 
 target_compile_definitions(Engine PRIVATE ENGINE_BUILD_DLL )
+target_compile_definitions(Log PRIVATE LOG_BUILD_DLL)
 
-foreach(app_target IN ITEMS NeoGame NeoEditor)
+foreach(app_target IN ITEMS Engine4Game Engine4Editor)
     add_custom_target(${app_target}Resources
         COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${app_target}>"
         COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${CMAKE_CURRENT_SOURCE_DIR}/Resources" "$<TARGET_FILE_DIR:${app_target}>/Resources"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${NEO_RESOURCE_ZIP}" "$<TARGET_FILE_DIR:${app_target}>/Resources.zip"
-        DEPENDS NeoResources
+            "${ENGINE4_RESOURCE_ZIP}" "$<TARGET_FILE_DIR:${app_target}>/Resources.zip"
+        DEPENDS Engine4Resources
         VERBATIM
     )
 

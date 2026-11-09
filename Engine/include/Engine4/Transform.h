@@ -2,7 +2,7 @@
 
 #include "Component.h"
 
-namespace neo {
+namespace engine4 {
 
     struct Vector2
     {

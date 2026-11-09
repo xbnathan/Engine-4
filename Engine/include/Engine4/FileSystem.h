@@ -4,7 +4,7 @@
 #include <vector>
 #include <cstddef>
 
-namespace neo {
+namespace engine4 {
 
     // The VFS talks to this interface rather than directly to folders or ZIPs.
     // Each implementation receives a path relative to its own root, without

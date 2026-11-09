@@ -1,14 +1,14 @@
 #pragma once
 
-#include <Neo/FileSystem.h>
-#include <Neo/Engine.h>
+#include <engine4/FileSystem.h>
+#include <engine4/Engine.h>
 
 #include <map>
 #include <memory>
 #include <string>
 #include <vector>
 
-namespace neo {
+namespace engine4 {
 
     class ENGINE_API VFS final {
     public:

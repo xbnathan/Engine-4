@@ -1,18 +1,18 @@
-#include <Neo/Input.h>  
+#include <engine4/Input.h>  
 #include <SDL3/SDL.h>  
 
-namespace neo {  
+namespace engine4 {  
 
-   SDL_Scancode ToScancode(neo::Key key)  
+   SDL_Scancode ToScancode(engine4::Key key)  
    {  
        switch (key)  
        {  
-       case neo::Key::Left:   return SDL_SCANCODE_A;  
-       case neo::Key::Right:  return SDL_SCANCODE_D;  
-       case neo::Key::Up:     return SDL_SCANCODE_W;  
-       case neo::Key::Down:   return SDL_SCANCODE_S;  
-       case neo::Key::Space:  return SDL_SCANCODE_SPACE;  
-       case neo::Key::Escape: return SDL_SCANCODE_ESCAPE;  
+       case engine4::Key::Left:   return SDL_SCANCODE_A;  
+       case engine4::Key::Right:  return SDL_SCANCODE_D;  
+       case engine4::Key::Up:     return SDL_SCANCODE_W;  
+       case engine4::Key::Down:   return SDL_SCANCODE_S;  
+       case engine4::Key::Space:  return SDL_SCANCODE_SPACE;  
+       case engine4::Key::Escape: return SDL_SCANCODE_ESCAPE;  
        }  
 
        return SDL_SCANCODE_UNKNOWN;  

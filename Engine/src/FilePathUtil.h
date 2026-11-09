@@ -4,7 +4,7 @@
 #include <string>
 // Private header helper functions to cleanup and normalise file paths.
 // You shouldn't have to worry about this :)
-namespace neo {
+namespace engine4 {
 
 	// This function cleans up the supplied path to make sure it is a valid relative path.
 	// e.g. "assets/./Sonic.png" and "assets/Sonic.png" produce the same key.

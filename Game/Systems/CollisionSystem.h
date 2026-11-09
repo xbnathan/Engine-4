@@ -2,19 +2,19 @@
 
 #include <vector>
 
-#include "Neo/GameObject.h"
+#include "engine4/GameObject.h"
 
-namespace neogame {
+namespace engine4game {
 
     class CollisionSystem
     {
     public:
 
-        void Update(const std::vector<neo::GameObject*>& objects);
+        void Update(const std::vector<engine4::GameObject*>& objects);
 
     private:
 
-        bool CheckCollision(neo::GameObject* a, neo::GameObject* b);
+        bool CheckCollision(engine4::GameObject* a, engine4::GameObject* b);
     };
 
 }

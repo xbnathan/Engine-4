@@ -1,16 +1,16 @@
 #pragma once
 
-#include "Neo/Component.h"
-#include "Neo/Transform.h"
+#include "engine4/Component.h"
+#include "engine4/Transform.h"
 
-namespace neogame {
+namespace engine4game {
 
-    class CollisionComponent : public neo::Component
+    class CollisionComponent : public engine4::Component
     {
     public:
 
-        neo::Vector2 size = { 32.0f, 32.0f };
-        neo::Vector2 offset = { 0.0f, 0.0f };
+        engine4::Vector2 size = { 32.0f, 32.0f };
+        engine4::Vector2 offset = { 0.0f, 0.0f };
 
         bool enabled = true;
         bool isTrigger = false;

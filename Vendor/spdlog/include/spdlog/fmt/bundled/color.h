@@ -284,7 +284,7 @@ class text_style {
   // bit is impossible in that case, because 00 (unset color) means the
   // 24 bits that precede the discriminator are all zero.
   //
-  // This test can be applied to both colors simultaneously.
+  // This test can be applied to both colors simultaengine4usly.
 
  public:
   FMT_CONSTEXPR text_style(emphasis em = emphasis()) noexcept

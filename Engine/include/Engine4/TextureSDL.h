@@ -1,10 +1,10 @@
 #pragma once
 
-#include <Neo/Texture.h>
+#include <engine4/Texture.h>
 
 class SDL_Texture;
 
-namespace neo {
+namespace engine4 {
 
     class TextureSDL final : public Texture
     {

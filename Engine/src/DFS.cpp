@@ -1,4 +1,4 @@
-#include <Neo/DFS.h>
+#include <engine4/DFS.h>
 #include "FilePathUtil.h"
 
 #include <fstream>
@@ -6,7 +6,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace neo {
+namespace engine4 {
 
     DFS::DFS(std::filesystem::path root)
         : root_(std::filesystem::absolute(std::move(root))) {

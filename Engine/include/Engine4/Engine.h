@@ -12,7 +12,7 @@
 #  define ENGINE_API
 #endif
 
-namespace neo {
+namespace engine4 {
 
     class Renderer;
     class ENGINE_API Engine;

@@ -1,8 +1,8 @@
-#include <Neo/TextureSDL.h>
+#include <engine4/TextureSDL.h>
 #include <SDL3/SDL.h>
 #include <stdexcept>
 
-namespace neo {
+namespace engine4 {
 
     TextureSDL::TextureSDL(SDL_Texture* texture)
         : texture_(texture)

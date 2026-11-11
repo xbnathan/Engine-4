@@ -5,6 +5,9 @@
 #include <engine4/Texture.h>
 #include "engine4/GameObject.h"
 #include "engine4/Transform.h"
+#include "engine4/PhysicsComponent.h"
+
+#include "../Engine4/SceneSerialiser.h"
 
 #include <engine4/ResourceManager.h>
 #include <engine4/VFS.h>
@@ -15,7 +18,6 @@
 #include "../Components/TestComponent.h"
 #include "../Components/TransformTest.h"
 #include "../Components/CollisionComponent.h"
-#include "../Components/PhysicsComponent.h"
 
 #include "Tests/GameObjectTest.h"   
 
@@ -31,6 +33,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_properties.h>
 #include <iostream>
+#include <Engine4/SceneSerializer.h>
 
 namespace engine4game {
 
@@ -53,64 +56,67 @@ namespace engine4game {
         // The manager caches a shared string and prints its contents
         //spdlog::info("{}", engine.Resources().LoadText("text/Welcome.txt"));
 
-        //You could also load "dirAssets/Sonic.png"
-        texture = engine.Resources().LoadTexture("zipAssets/Textures/Omori_Sprite.png");
-		floortexture = engine.Resources().LoadTexture("zipAssets/Textures/floorTex.jpg");
+        scene_ = engine4::SceneSerialiser::FromJson(
+            engine.FileSystem().ReadText("assets/Scenes/Example.json"));
 
-        previousTime_ = currentTime_ = 0.0f;
+  //      //You could also load "dirAssets/Sonic.png"
+  //      texture = engine.Resources().LoadTexture("zipAssets/Textures/Omori_Sprite.png");
+		//floortexture = engine.Resources().LoadTexture("zipAssets/Textures/floorTex.jpg");
 
-        player_.AddComponent<engine4::Transform>();
+  //      previousTime_ = currentTime_ = 0.0f;
 
-        auto* playerTransform = player_.GetComponent<engine4::Transform>();
+  //      player_.AddComponent<engine4::Transform>();
 
-        playerTransform->SetScale({ 48.0f, 48.0f });
+  //      auto* playerTransform = player_.GetComponent<engine4::Transform>();
 
-        playerController_ = player_.AddComponent<engine4game::PlayerController>();
+  //      playerTransform->SetScale({ 48.0f, 48.0f });
 
-        auto* playerCollider = player_.AddComponent<engine4game::CollisionComponent>();
+  //      playerController_ = player_.AddComponent<engine4game::PlayerController>();
 
-        playerCollider->size = { 48.0f, 48.0f };
+  //      auto* playerCollider = player_.AddComponent<engine4game::CollisionComponent>();
 
-        auto* playerPhysics = player_.AddComponent<engine4game::PhysicsComponent>();
+  //      playerCollider->size = { 48.0f, 48.0f };
 
-        playerPhysics->bodyType = b2_dynamicBody;
-        playerPhysics->density = 1.0f;
-        playerPhysics->friction = 0.3f;
-        playerPhysics->fixedRotation = true;
+  //      auto* playerPhysics = player_.AddComponent<engine4::PhysicsComponent>();
 
-        player_.Start();
+  //      playerPhysics->bodyType = b2_dynamicBody;
+  //      playerPhysics->density = 1.0f;
+  //      playerPhysics->friction = 0.3f;
+  //      playerPhysics->fixedRotation = true;
 
-        physicsSystem_.CreateBoxBody(
-            *playerPhysics,
-            b2Vec2(playerTransform->GetPosition().x, playerTransform->GetPosition().y), 
-            b2Vec2(playerCollider->size.x, playerCollider->size.y)
-        );
+  //      player_.Start();
 
-        floor_.AddComponent<engine4::Transform>();
+  //      physicsSystem_.CreateBoxBody(
+  //          *playerPhysics,
+  //          b2Vec2(playerTransform->GetPosition().x, playerTransform->GetPosition().y), 
+  //          b2Vec2(playerCollider->size.x, playerCollider->size.y)
+  //      );
 
-        auto* floorTransform = floor_.GetComponent<engine4::Transform>();
+  //      floor_.AddComponent<engine4::Transform>();
 
-        floorTransform->SetPosition({ 0.0f, 300.0f });
-		floorTransform->SetScale({ 640.0f, 128.0f });
+  //      auto* floorTransform = floor_.GetComponent<engine4::Transform>();
 
-        auto* floorCollider = floor_.AddComponent<engine4game::CollisionComponent>();
+  //      floorTransform->SetPosition({ 0.0f, 300.0f });
+		//floorTransform->SetScale({ 640.0f, 128.0f });
 
-        floorCollider->size = { 640.0f, 128.0f };
+  //      auto* floorCollider = floor_.AddComponent<engine4game::CollisionComponent>();
 
-        auto* floorPhysics = floor_.AddComponent<engine4game::PhysicsComponent>();
+  //      floorCollider->size = { 640.0f, 128.0f };
 
-        floorPhysics->bodyType = b2_staticBody;
+  //      auto* floorPhysics = floor_.AddComponent<engine4::PhysicsComponent>();
 
-        floor_.Start();
+  //      floorPhysics->bodyType = b2_staticBody;
 
-        physicsSystem_.CreateBoxBody(
-            *floorPhysics,
-           b2Vec2(floorTransform->GetPosition().x, floorTransform->GetPosition().y),
-           b2Vec2(floorCollider->size.x, floorCollider->size.y)
-        );
+  //      floor_.Start();
+
+  //      physicsSystem_.CreateBoxBody(
+  //          *floorPhysics,
+  //         b2Vec2(floorTransform->GetPosition().x, floorTransform->GetPosition().y),
+  //         b2Vec2(floorCollider->size.x, floorCollider->size.y)
+  //      );
 
         if (!engine4game::TestGameObject())
-            LOG_WARN("Some GameObject tests failed.");
+//            LOG_WARN("Some GameObject tests failed.");
 
         return true;
     }
@@ -134,7 +140,7 @@ namespace engine4game {
         physicsSystem_.Update(seconds);
 
         auto* playerTransform = player_.GetComponent<engine4::Transform>();
-        auto* playerPhysics = player_.GetComponent<engine4game::PhysicsComponent>();
+        auto* playerPhysics = player_.GetComponent<engine4::PhysicsComponent>();
         auto* playerCollider = player_.GetComponent<engine4game::CollisionComponent>();
 
         if (playerTransform && playerPhysics && playerCollider)
@@ -210,7 +216,7 @@ namespace engine4game {
 
         if (ImGui::Button("Click Me"))
         {
-            LOG_ENGINE_INFO("Click!");
+//            LOG_ENGINE_INFO("Click!");
         }
 
 

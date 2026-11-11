@@ -1,6 +1,6 @@
 #include "CollisionSystem.h"
 #include "../Components/CollisionComponent.h"
-#include <Log.h>
+//#include <Log.h>
 
 namespace engine4game {
 
@@ -16,7 +16,7 @@ namespace engine4game {
                 if (CheckCollision(a, b))
                 {
                     // Collision detected!
-                    LOG_INFO("Collision (Yay!) detected between GameObject {} and GameObject {}", static_cast<void*>(a), static_cast<void*>(b));
+                    //LOG_INFO("Collision (Yay!) detected between GameObject {} and GameObject {}", static_cast<void*>(a), static_cast<void*>(b));
                 }
             }
         }

@@ -4,18 +4,18 @@
 #include <engine4/Transform.h>
 #include <../Components/TestComponent.h>
 #include <../Components/TransformTest.h>
-#include <Log.h>
+//#include <Log.h>
 
 namespace engine4game {
     inline bool Check(bool condition, const char* message)
     {
         if (condition)
         {
-            LOG_ENGINE_INFO("[PASS] {}", message);
+            //LOG_ENGINE_INFO("[PASS] {}", message);
         }
         else
         {
-            LOG_WARN("[FAIL] {}", message);
+            //LOG_WARN("[FAIL] {}", message);
         }
 
         return condition;
@@ -32,7 +32,7 @@ namespace engine4game {
 
     inline bool TestRemoveComponent()
     {
-        LOG_ENGINE_INFO("Testing component removal.");
+        //LOG_ENGINE_INFO("Testing component removal.");
 
         engine4::GameObject object;
         object.AddComponent<engine4game::TestComponent>();
@@ -52,7 +52,7 @@ namespace engine4game {
 
     inline bool TestRemoveDuringUpdate()
     {
-        LOG_ENGINE_INFO("Testing removal during update.");
+       // LOG_ENGINE_INFO("Testing removal during update.");
 
         engine4::GameObject object;
 
@@ -72,7 +72,7 @@ namespace engine4game {
 
     inline bool TestGameObject()
     {
-        LOG_ENGINE_INFO("Starting GameObject tests.");
+       // LOG_ENGINE_INFO("Starting GameObject tests.");
 
         engine4::GameObject object;
 
@@ -95,9 +95,9 @@ namespace engine4game {
 
         passed &= Check(transform->GetPosition().x == 1.0f, "TransformTest changes Transform position");
 
-        LOG_ENGINE_INFO(
-            "GameObject tests completed: {}", passed ? 
-            "ALL PASSED" : "FAILURES DETECTED");
+        //LOG_ENGINE_INFO(
+          //  "GameObject tests completed: {}", passed ? 
+          //  "ALL PASSED" : "FAILURES DETECTED");
 
         return passed;
     }

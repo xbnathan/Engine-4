@@ -1,11 +1,11 @@
 #pragma once
 
-#include "engine4/Component.h"
+#include "Component.h"
 #include <box2d/box2d.h>
 
-namespace engine4game
+namespace engine4
 {
-    class PhysicsComponent : public engine4::Component
+    class PhysicsComponent : public Component
     {
     public:
         b2BodyType bodyType = b2_dynamicBody;

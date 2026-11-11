@@ -5,16 +5,16 @@
 #include "engine4/GameObject.h"
 #include "engine4/Transform.h"
 
-#include "PhysicsComponent.h"
+#include "engine4/PhysicsComponent.h"
 #include <box2d/box2d.h>
-#include <Log.h>
+//#include <Log.h>
 
 namespace engine4game {
 
     class PlayerController : public engine4::Component
     {
     private:
-        engine4game::PhysicsComponent* physics = nullptr;
+        engine4::PhysicsComponent* physics = nullptr;
 
         bool moveUp = false;
         bool moveDown = false;
@@ -32,7 +32,7 @@ namespace engine4game {
         void Start() override
         {
             if (gameObject)
-                physics = gameObject->GetComponent<engine4game::PhysicsComponent>();
+                physics = gameObject->GetComponent<engine4::PhysicsComponent>();
         }
 
         void Update(float deltaTime) override

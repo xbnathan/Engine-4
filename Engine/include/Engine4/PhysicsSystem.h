@@ -3,9 +3,9 @@
 #include <box2d/box2d.h>
 #include "engine4/Transform.h"
 
-#include "../Components/PhysicsComponent.h"
+#include "engine4/PhysicsComponent.h"
 
-namespace engine4game
+namespace engine4
 {
     class PhysicsSystem
     {

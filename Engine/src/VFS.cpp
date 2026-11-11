@@ -67,7 +67,7 @@ namespace engine4 {
         if (data.empty())
             return {};
 
-        return {
+        return std::string{
             reinterpret_cast<const char*>(data.data()),
             data.size()
         };

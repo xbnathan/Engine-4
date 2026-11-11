@@ -2,6 +2,7 @@
 
 #include <vector>
 #include <memory>
+#include <string>
 
 #include "Component.h"
 
@@ -14,6 +15,8 @@ namespace engine4 {
         std::vector<Component*> PendingComponentRemove;
         bool started = false;
         bool updating = false;
+        std::uint64_t Id;
+        std::string Name;
 
         bool IsPendingRemoval(Component* component) const
         {
@@ -45,10 +48,15 @@ namespace engine4 {
 
     public:
         GameObject() = default;
+        GameObject(std::uint64_t id, std::string name) : Id(id), Name(std::move(name)) {};
         ~GameObject() = default;
 
         GameObject(const GameObject&) = delete;
         GameObject& operator=(const GameObject&) = delete;
+
+        std::uint64_t GetId() const noexcept { return Id; }
+        const std::string& GetName() const noexcept { return Name; }
+        const std::vector<std::unique_ptr<Component>>& GetComponents() const noexcept { return Components; }
 
         template<class T>
         T* AddComponent()
@@ -66,7 +74,7 @@ namespace engine4 {
         }
 
         template<class T>
-        T* GetComponent() noexcept
+        T* GetComponent() const noexcept
         {
             for (const auto& component : Components)
             {

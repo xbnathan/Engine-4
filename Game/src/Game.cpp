@@ -1,25 +1,22 @@
-#include "engine4game/Game.h"
+#include "Engine4game/Game.h"
 
-#include <engine4/Engine.h>
-#include <engine4/Renderer.h>
-#include <engine4/Texture.h>
-#include "engine4/GameObject.h"
-#include "engine4/Transform.h"
-#include "engine4/PhysicsComponent.h"
+#include <Engine4/Engine.h>
+#include <Engine4/Renderer.h>
+#include <Engine4/Texture.h>
+#include "Engine4/GameObject.h"
+#include "Engine4/Transform.h"
+#include "Engine4/PhysicsComponent.h"
+#include "Engine4/Sprite.h"
 
-#include "../Engine4/SceneSerialiser.h"
+#include "Engine4/SceneSerialiser.h"
 
-#include <engine4/ResourceManager.h>
-#include <engine4/VFS.h>
-#include <engine4/DFS.h>
-#include <engine4/ZFS.h>
+#include <Engine4/ResourceManager.h>
+#include <Engine4/VFS.h>
+#include <Engine4/DFS.h>
+#include <Engine4/ZFS.h>
 
 #include "../Components/PlayerController.h"
-#include "../Components/TestComponent.h"
-#include "../Components/TransformTest.h"
 #include "../Components/CollisionComponent.h"
-
-#include "Tests/GameObjectTest.h"   
 
 #include <algorithm>
 #include <cmath>
@@ -33,7 +30,6 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_properties.h>
 #include <iostream>
-#include <Engine4/SceneSerializer.h>
 
 namespace engine4game {
 
@@ -56,12 +52,14 @@ namespace engine4game {
         // The manager caches a shared string and prints its contents
         //spdlog::info("{}", engine.Resources().LoadText("text/Welcome.txt"));
 
-        scene_ = engine4::SceneSerialiser::FromJson(
-            engine.FileSystem().ReadText("assets/Scenes/Example.json"));
+        scene_ = engine4::SceneSerialiser::FromJson(engine.FileSystem().ReadText("zipAssets/Scenes/Example.json"));
+
+        std::cout << "Loaded " << scene_.Name() << " (" << scene_.Objects().size()
+            << " objects). Arrows: move; Space: save; L: load save; Esc: quit." << std::endl;
 
   //      //You could also load "dirAssets/Sonic.png"
   //      texture = engine.Resources().LoadTexture("zipAssets/Textures/Omori_Sprite.png");
-		//floortexture = engine.Resources().LoadTexture("zipAssets/Textures/floorTex.jpg");
+		floortexture = engine.Resources().LoadTexture("zipAssets/Textures/floorTex.jpg");
 
   //      previousTime_ = currentTime_ = 0.0f;
 
@@ -92,36 +90,33 @@ namespace engine4game {
   //          b2Vec2(playerCollider->size.x, playerCollider->size.y)
   //      );
 
-  //      floor_.AddComponent<engine4::Transform>();
+        floor_.AddComponent<engine4::Transform>();
 
-  //      auto* floorTransform = floor_.GetComponent<engine4::Transform>();
+        auto* floorTransform = floor_.GetComponent<engine4::Transform>();
 
-  //      floorTransform->SetPosition({ 0.0f, 300.0f });
-		//floorTransform->SetScale({ 640.0f, 128.0f });
+        floorTransform->SetPosition({ 0.0f, 300.0f });
+		floorTransform->SetScale({ 640.0f, 128.0f });
 
-  //      auto* floorCollider = floor_.AddComponent<engine4game::CollisionComponent>();
+        auto* floorCollider = floor_.AddComponent<engine4game::CollisionComponent>();
 
-  //      floorCollider->size = { 640.0f, 128.0f };
+        floorCollider->size = { 640.0f, 128.0f };
 
-  //      auto* floorPhysics = floor_.AddComponent<engine4::PhysicsComponent>();
+        auto* floorPhysics = floor_.AddComponent<engine4::PhysicsComponent>();
 
-  //      floorPhysics->bodyType = b2_staticBody;
+        floorPhysics->bodyType = b2_staticBody;
 
-  //      floor_.Start();
+        floor_.Start();
 
-  //      physicsSystem_.CreateBoxBody(
-  //          *floorPhysics,
-  //         b2Vec2(floorTransform->GetPosition().x, floorTransform->GetPosition().y),
-  //         b2Vec2(floorCollider->size.x, floorCollider->size.y)
-  //      );
-
-        if (!engine4game::TestGameObject())
-//            LOG_WARN("Some GameObject tests failed.");
+        physicsSystem_.CreateBoxBody(
+            *floorPhysics,
+           b2Vec2(floorTransform->GetPosition().x, floorTransform->GetPosition().y),
+           b2Vec2(floorCollider->size.x, floorCollider->size.y)
+        );
 
         return true;
     }
 
-    void DemoGame::FixedUpdate(engine4::Engine&, float seconds)
+    void DemoGame::FixedUpdate(engine4::Engine& engine, float seconds)
     {
         previousTime_ = currentTime_;
         currentTime_ += seconds;
@@ -133,56 +128,72 @@ namespace engine4game {
         bool left = input_.IsKeyDown(engine4::Key::Left);
         bool right = input_.IsKeyDown(engine4::Key::Right);
 
-        playerController_->SetMovementInput(up, down, left, right);
+        //playerController_->SetMovementInput(up, down, left, right);
+        //physicsSystem_.Update(seconds);
 
-        player_.Update(seconds);
+        if (!scene_.Objects().empty()) {
+            if (auto transform = scene_.Objects().front()->GetComponent<engine4::Transform>()) {
+                const float speed = 180.0f * seconds;
 
-        physicsSystem_.Update(seconds);
+                //engine4::Vector2 position = transform->GetPosition();
+                std::cout << "Position: (" << transform->Position.x << ", " << transform->Position.y << ")" << std::endl;
 
-        auto* playerTransform = player_.GetComponent<engine4::Transform>();
-        auto* playerPhysics = player_.GetComponent<engine4::PhysicsComponent>();
-        auto* playerCollider = player_.GetComponent<engine4game::CollisionComponent>();
+                if (input_.IsKeyDown(engine4::Key::Left)) transform->Position.x -= speed;
+                if (input_.IsKeyDown(engine4::Key::Right)) transform->Position.x += speed;
+                if (input_.IsKeyDown(engine4::Key::Up)) transform->Position.y -= speed;
+                if (input_.IsKeyDown(engine4::Key::Down)) transform->Position.y += speed;
 
-        if (playerTransform && playerPhysics && playerCollider)
-        {
-            physicsSystem_.SynchroniseTransform(
-                *playerPhysics,
-                *playerTransform,
-                b2Vec2(playerCollider->size.x, playerCollider->size.y)
-            );
+                transform->SetPosition(transform->Position);
+            }
         }
+
+		scene_.FixedUpdate(engine, seconds);
+
+        //auto* playerTransform = player_.GetComponent<engine4::Transform>();
+        //auto* playerPhysics = player_.GetComponent<engine4::PhysicsComponent>();
+        //auto* playerCollider = player_.GetComponent<engine4game::CollisionComponent>();
+
+        //if (playerTransform && playerPhysics && playerCollider)
+        //{
+        //    physicsSystem_.SynchroniseTransform(
+        //        *playerPhysics,
+        //        *playerTransform,
+        //        b2Vec2(playerCollider->size.x, playerCollider->size.y)
+        //    );
+        //}
 
         floor_.Update(seconds);
 
-        std::vector<engine4::GameObject*> objects = {&player_, &floor_};
+        //std::vector<engine4::GameObject*> objects = {&player_, &floor_};
 
-        collisionSystem_.Update(objects);
+        //collisionSystem_.Update(objects);
     }
 
     void DemoGame::Render(engine4::Engine& engine)
     {
         engine.Graphics().Clear(173, 216, 230);
 
-        if (texture)
-        {
-            auto* transform = player_.GetComponent<engine4::Transform>();
+		scene_.Render(engine);
+    //    if (texture)
+    //    {
+    //        auto* transform = player_.GetComponent<engine4::Transform>();
 
-            if (transform)
-            {
-                engine4::Vector2 position = transform->GetPosition();
-				engine4::Vector2 scale = transform->GetScale();
+    //        if (transform)
+    //        {
+    //            engine4::Vector2 position = transform->GetPosition();
+				//engine4::Vector2 scale = transform->GetScale();
 
-                engine.Graphics().DrawSpriteImmediate(
-                    *texture,
-                    {
-                        position.x,
-                        position.y,
-                        scale.x,
-                        scale.y
-                    }
-                );
-            }
-        }
+    //            engine.Graphics().DrawSpriteImmediate(
+    //                *texture,
+    //                {
+    //                    position.x,
+    //                    position.y,
+    //                    scale.x,
+    //                    scale.y
+    //                }
+    //            );
+    //        }
+    //    }
 
         if (floortexture)
         {

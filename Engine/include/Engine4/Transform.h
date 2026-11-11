@@ -28,11 +28,13 @@ namespace engine4 {
     class Transform : public Component
     {
     private:
+
+    public:
         Vector2 Position{ 0.0f, 0.0f };
         Vector2 Scale{ 1.0f, 1.0f };
         float Rotation = 0.0f;
 
-    public:
+		using Component::Component;
         Transform() = default;
         ~Transform() override = default;
 

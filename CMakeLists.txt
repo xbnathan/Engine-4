@@ -116,7 +116,7 @@ add_library(Engine SHARED
     Engine/src/PhysicsSystem.cpp
 
     Engine/src/Scene.cpp
-    Engine/include/SceneSerialiser.h
+    Engine/include/Engine4/SceneSerialiser.h
     Engine/src/SceneSerialiser.cpp
     
     Engine/src/ResourceManager.cpp
@@ -183,6 +183,7 @@ target_link_libraries(Engine4Editor PRIVATE Game)
 target_link_libraries(Engine PRIVATE
     #spdlog::spdlog
     miniz
+    nlohmann_json::nlohmann_json
 )
 
 target_link_libraries(Engine PUBLIC 

@@ -7,8 +7,10 @@
       "components": [
         {
           "type": "Transform",
-          "x": 100,
-          "y": 150
+          "posX": 10,
+          "posY": 15,
+          "scaleX": 48,
+          "scaleY": 48
         },
         {
           "type": "Sprite",
@@ -31,8 +33,10 @@
       "components": [
         {
           "type": "Transform",
-          "x": 100,
-          "y": 350
+          "posX": 10,
+          "posY": 50,
+          "scaleX": 100,
+          "scaleY": 150
         },
         {
           "type": "Sprite",

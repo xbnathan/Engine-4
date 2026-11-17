@@ -1,5 +1,6 @@
 #pragma once
 #include <engine4/GameObject.h>
+#include <engine4/PhysicsSystem.h>
 #include <memory>
 #include <string>
 #include <vector>
@@ -15,9 +16,26 @@ namespace engine4 {
         Scene(const Scene&) = delete;
         Scene& operator=(const Scene&) = delete;
 
+        template<class T>
+        T* GetComponent() const noexcept
+        {
+            for (const auto& object : objects_)
+            {
+                if (T* component = object->GetComponent<T>())
+                    return component;
+            }
+
+            return nullptr;
+        }
+
         const std::string& Name() const noexcept { return name_; }
         GameObject& CreateObject(std::string name);
         const std::vector<std::unique_ptr<GameObject>>& Objects() const noexcept { return objects_; }
+
+        void InitialisePhysics(PhysicsSystem& physicsSystem);
+        void UpdatePhysics(PhysicsSystem& physicsSystem, float dt);
+        void ShutdownPhysics(PhysicsSystem& physicsSystem);
+
         void Start();
         void FixedUpdate(Engine& engine, float dt);
         void Render(Engine& engine);

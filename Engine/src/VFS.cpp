@@ -23,6 +23,17 @@ namespace engine4 {
         return mounts_.erase(MountName(name)) != 0;
     }
 
+    void VFS::CreateDirectory(const std::string& path)
+    {
+        std::string relativePath;
+        auto* fileSystem = const_cast<FileSystem*>(Resolve(path, relativePath));
+
+        if (!fileSystem)
+            throw std::runtime_error("No resource mount for: " + path);
+
+        fileSystem->CreateDirectory(relativePath);
+    }
+
     const FileSystem* VFS::Resolve(
         const std::string& path,
         std::string& relativePath) const {
@@ -71,6 +82,17 @@ namespace engine4 {
             reinterpret_cast<const char*>(data.data()),
             data.size()
         };
+    }
+
+    void VFS::WriteFile(const std::string& path, const std::vector<std::byte>& data)
+    {
+        std::string relativePath;
+        auto* fileSystem = const_cast<FileSystem*>(Resolve(path, relativePath));
+
+        if (!fileSystem)
+            throw std::runtime_error("No resource mount for: " + path);
+
+        fileSystem->WriteFile(relativePath, data);
     }
 
 }

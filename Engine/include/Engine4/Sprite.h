@@ -10,6 +10,7 @@ namespace engine4 {
     class Sprite final : public engine4::Component {
     public:
         using Component::Component;
+        std::string GetTypeName() const override { return "Sprite"; }
         void Render(engine4::Engine& engine);
         std::string texturePath;
         engine4::Vector2 size{64.0f, 64.0f};

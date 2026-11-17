@@ -3,7 +3,8 @@
 #include <vector>
 #include <memory>
 #include <string>
-
+#include <cstdint>
+#include <utility>
 #include "Component.h"
 
 namespace engine4 {
@@ -161,14 +162,14 @@ namespace engine4 {
             HandleRemovals();
         }
 
-        void Render()
+        void Render(Engine& engine)
         {
             updating = true;
 
             for (const auto& component : Components)
             {
                 if (!IsPendingRemoval(component.get()))
-                    component->Render();
+                    component->Render(engine);
             }
 
             updating = false;

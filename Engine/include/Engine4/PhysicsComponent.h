@@ -8,6 +8,8 @@ namespace engine4
     class PhysicsComponent : public Component
     {
     public:
+        std::string GetTypeName() const override { return "PhysicsComponent"; }
+
         b2BodyType bodyType = b2_dynamicBody;
 
         float density = 1.0f;

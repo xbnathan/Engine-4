@@ -12,7 +12,10 @@ namespace engine4 {
         explicit DFS(std::filesystem::path root);
 
         bool Exists(const std::string& path) const override;
+        void CreateDirectory(const std::string& path) override;
         std::vector<std::byte> ReadFile(const std::string& path) const override;
+        void WriteFile(const std::string& path, const std::vector<std::byte>& data) override;
+
 
     private:
         std::filesystem::path ResolvePath(const std::string& path) const;

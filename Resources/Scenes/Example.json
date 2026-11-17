@@ -14,16 +14,20 @@
         },
         {
           "type": "Sprite",
-          "texture": "Textures/Omori_Sprite.png",
+          "texture": "zipAssets/Textures/Omori_Sprite.png",
           "width": 48,
           "height": 48
         },
         {
           "type": "PhysicsComponent",
+          "bodyType": "dynamic",
           "density": 1.0,
           "friction": 0.3,
           "restitution": 0.0,
-          "fixedRotation": false
+          "fixedRotation": true
+        },
+        {
+          "type": "PlayerController"
         }
       ]
     },
@@ -33,19 +37,20 @@
       "components": [
         {
           "type": "Transform",
-          "posX": 10,
-          "posY": 50,
-          "scaleX": 100,
-          "scaleY": 150
+          "posX": 0,
+          "posY": 300,
+          "scaleX": 648,
+          "scaleY": 128
         },
         {
           "type": "Sprite",
-          "texture": "Textures/floorTex.png",
-          "width": 48,
-          "height": 48
+          "texture": "zipAssets/Textures/floorTex.jpg",
+          "width": 648,
+          "height": 128
         },
         {
           "type": "PhysicsComponent",
+          "bodyType": "static",
           "density": 1.0,
           "friction": 0.3,
           "restitution": 0.0,

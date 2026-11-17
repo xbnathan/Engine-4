@@ -12,8 +12,10 @@ namespace engine4 {
     class FileSystem {
     public:
         virtual ~FileSystem() = default;
+        virtual void CreateDirectory(const std::string& path) = 0;
         virtual bool Exists(const std::string& path) const = 0;
         virtual std::vector<std::byte> ReadFile(const std::string& path) const = 0;
+        virtual void WriteFile(const std::string& path, const std::vector<std::byte>& data) = 0;
     };
 
 }

@@ -25,6 +25,11 @@ namespace engine4 {
         return std::filesystem::is_regular_file(ResolvePath(path));
     }
 
+    void DFS::CreateDirectory(const std::string& path)
+    {
+        std::filesystem::create_directories(ResolvePath(path));
+    }
+
     std::vector<std::byte> DFS::ReadFile(
         const std::string& path) const {
 
@@ -57,6 +62,28 @@ namespace engine4 {
         }
 
         return data;
+    }
+
+    void DFS::WriteFile(const std::string& path, const std::vector<std::byte>& data)
+    {
+        const auto physicalPath = ResolvePath(path);
+
+        std::filesystem::create_directories(physicalPath.parent_path());
+
+        std::ofstream file(physicalPath, std::ios::binary);
+
+        if (!file)
+            throw std::runtime_error("Cannot open file for writing: " + physicalPath.string());
+
+        if (!data.empty())
+        {
+            file.write(
+                reinterpret_cast<const char*>(data.data()),
+                static_cast<std::streamsize>(data.size()));
+        }
+
+        if (!file)
+            throw std::runtime_error("Cannot write file: " + physicalPath.string());
     }
 
 }

@@ -10,7 +10,9 @@ namespace engine4 {
 		Up,
 		Down,
 		Space,
-		Escape
+		Escape,
+		K,
+		L
 	};
 
 	class ENGINE_API Input final {
@@ -24,5 +26,6 @@ namespace engine4 {
 
 	private:
 		std::array<bool, 512> prevKeystate_{ };
+		std::array<bool, 512> currentKeystate_{ };
 	};
 }

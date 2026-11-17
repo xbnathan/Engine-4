@@ -100,6 +100,16 @@ namespace engine4 {
         return std::make_unique<TextureSDL>(texture);
     }
 
+    void Renderer::SetCamera(Camera* camera)
+    {
+        activeCamera = camera;
+    }
+
+    void Renderer::ResetCamera()
+    {
+        activeCamera = nullptr;
+    }
+
     void Renderer::DrawSpriteImmediate(const Texture& tex, Rect rect)
     {
         const auto* sdlTex = dynamic_cast<const TextureSDL*>(&tex);
@@ -116,11 +126,24 @@ namespace engine4 {
             rect.height
         };
 
-        if (!SDL_RenderTexture(
-            impl_->renderer.get(),
-            sdlTex->NativeTexture(),
-            nullptr,
-            &dstRect)) {
+        if (activeCamera)
+        {
+            const Vector2& cameraPos = activeCamera->GetPosition();
+            float zoom = activeCamera->GetZoom();
+
+            int screenWidth, screenHeight;
+
+            SDL_GetRenderOutputSize(impl_->renderer.get(), &screenWidth, &screenHeight);
+
+            dstRect.x = (rect.x - cameraPos.x) * zoom + screenWidth / 2.0f;
+            dstRect.y = (rect.y - cameraPos.y) * zoom + screenHeight / 2.0f;
+
+            dstRect.w *= zoom;
+            dstRect.h *= zoom;
+        }
+
+        if (!SDL_RenderTexture(impl_->renderer.get(), sdlTex->NativeTexture(), nullptr, &dstRect))
+        {
             throw std::runtime_error(SDL_GetError());
         }
     }

@@ -5,9 +5,33 @@
 #include <nlohmann/json.hpp>
 #include <fstream>
 #include <stdexcept>
+#include <unordered_map>
 
 namespace engine4 {
     using json = nlohmann::json;
+
+    // Gets the map of component loader
+    std::unordered_map<std::string, SceneSerialiser::ComponentLoader>& GetComponentLoader()
+    {
+        static std::unordered_map<std::string, SceneSerialiser::ComponentLoader> loader;
+
+        return loader;
+    }
+
+	// Gets the map of component serialiser
+    std::unordered_map<std::string, SceneSerialiser::ComponentSerialiser>& GetComponentSerialiser()
+    {
+        static std::unordered_map<std::string, SceneSerialiser::ComponentSerialiser> serialiser;
+
+        return serialiser;
+    }
+
+    // Gets the type of Custom Component then adds it to the map of Custom Components
+    void SceneSerialiser::RegisterComponent(const std::string& type, ComponentLoader loader, ComponentSerialiser serialiser)
+    {
+        GetComponentLoader()[type] = std::move(loader);
+        GetComponentSerialiser()[type] = std::move(serialiser);
+    }
 
     engine4::Scene SceneSerialiser::FromJson(const std::string& text) {
         const auto data = json::parse(text);
@@ -27,17 +51,30 @@ namespace engine4 {
                 } 
                 else if (type == "PhysicsComponent") {
                     PhysicsComponent* physics = object.AddComponent<PhysicsComponent>();
-                    physics->density = entry.at("density").get<float>();
-                    physics->friction = entry.at("friction").get<float>();
+                    physics->bodyType = entry.value("bodyType", std::string("dynamic")) == "static" ? b2_staticBody : b2_dynamicBody;
+                    physics->density = entry.value("density", 1.0f);
+                    physics->friction = entry.value("friction", 0.3f);
+                    physics->restitution = entry.value("restitution", 0.0f);
+                    physics->fixedRotation = entry.value("fixedRotation", false);
                 }
                 else if (type == "Sprite") {
                     Sprite* sprite = object.AddComponent<Sprite>();
                     sprite->texturePath = entry.at("texture").get<std::string>();
                     sprite->size = {entry.at("width").get<float>(), entry.at("height").get<float>()};
 				}  
-                else {
-                    // Add new component types here.
-                    throw std::runtime_error("Unknown component type: " + type);
+                else
+                {
+                    // Grabs the Custom Component Loader, Attempts to find the Custom Component if any exist, And adds them if they do exist
+                    auto& customComponent = GetComponentLoader();
+
+                    auto it = customComponent.find(type);
+
+                    if (it == customComponent.end())
+                    {
+                        throw std::runtime_error("Unknown component type : " + type);
+                    }
+
+                    it->second(object, entry);
                 }
             }
         }
@@ -53,19 +90,50 @@ namespace engine4 {
                 {"components", json::array()}
             };
             for (const auto& component : object->GetComponents()) {
-                if (const auto* transform = dynamic_cast<const Transform*>(component.get())) {
-                    item["components"].push_back({{"type", "Transform"},
-                        {"x", transform->Position.x}, {"y", transform->Position.y}});
-                } 
-                else if (const auto* physics = dynamic_cast<const PhysicsComponent*>(component.get())) {
+                if (const auto* transform = dynamic_cast<const Transform*>(component.get()))
+                {
                     item["components"].push_back({
-                            {"type", "PhysicsComponent"},
-                            {"density", physics->density},
-                            {"friction", physics->friction}
-                        });
-                } 
-                else {
-                    throw std::runtime_error("Scene contains an unsupported component");
+                        {"type", "Transform"},
+                        {"posX", transform->Position.x}, {"posY", transform->Position.y},
+                        {"scaleX", transform->Scale.x}, {"scaleY", transform->Scale.y}
+                    });
+                }
+                else if (const auto* physics = dynamic_cast<const PhysicsComponent*>(component.get()))
+                {
+                    item["components"].push_back({
+                        {"type", "PhysicsComponent"},
+                        {"bodyType", physics->bodyType == b2_staticBody ? "static" : "dynamic"},
+                        {"density", physics->density},
+                        {"friction", physics->friction},
+                        {"restitution", physics->restitution},
+                        {"fixedRotation", physics->fixedRotation}
+                    });
+                }
+                else if (const auto* sprite = dynamic_cast<const Sprite*>(component.get()))
+                {
+                    item["components"].push_back({
+                        {"type", "Sprite"},
+                        {"texture", sprite->texturePath},
+                        {"width", sprite->size.x}, {"height", sprite->size.y}
+                    });
+                }
+                else
+                {
+                    const std::string type = component->GetTypeName();
+
+                    auto& customComponent = GetComponentSerialiser();
+
+                    auto it = customComponent.find(type);
+
+                    if (it == customComponent.end())
+                    {
+                        throw std::runtime_error("Unknown component type : " + type);
+                    }
+
+                    json componentData = it->second(*object);
+                    componentData["type"] = type;
+
+                    item["components"].push_back(componentData);
                 }
             }
             data["objects"].push_back(std::move(item));

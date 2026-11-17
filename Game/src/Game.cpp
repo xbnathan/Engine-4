@@ -30,6 +30,8 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_properties.h>
 #include <iostream>
+#include <Log.h>
+#include <nlohmann/json.hpp>
 
 namespace engine4game {
 
@@ -41,6 +43,7 @@ namespace engine4game {
     {
         auto& files = engine.FileSystem();
         const auto archive = engine.BasePath() / "Resources.zip";
+        
 
         // Mount names are virtual. The two arguments below identify a zip on disk and a root folder inside the zip.
         files.Mount("zipAssets", std::make_unique<engine4::ZFS>(archive, "Resources"));
@@ -49,124 +52,102 @@ namespace engine4game {
         // Choose a deeper zip root to give those files a shorter virtual path.
         files.Mount("text", std::make_unique<engine4::ZFS>(archive, "Resources/Text"));
 
+        files.CreateDirectory("dirAssets/Saves");
+        files.Mount("saved", std::make_unique<engine4::DFS>(engine.BasePath() / "Resources" / "Saves"));
+
         // The manager caches a shared string and prints its contents
         //spdlog::info("{}", engine.Resources().LoadText("text/Welcome.txt"));
 
+        engine4::SceneSerialiser::RegisterComponent("PlayerController",
+            [](engine4::GameObject& object, const nlohmann::json& data)
+            {
+                object.AddComponent<engine4game::PlayerController>();
+            },
+            [](const engine4::GameObject& object)
+            {
+                return nlohmann::json::object();
+            }
+        );
+
         scene_ = engine4::SceneSerialiser::FromJson(engine.FileSystem().ReadText("zipAssets/Scenes/Example.json"));
 
+		scene_.Start();
+
+		scene_.InitialisePhysics(physicsSystem_);
+
         std::cout << "Loaded " << scene_.Name() << " (" << scene_.Objects().size()
-            << " objects). Arrows: move; Space: save; L: load save; Esc: quit." << std::endl;
+            << " objects). Arrows: move; Space: K; L: load save; Esc: quit." << std::endl;
 
-  //      //You could also load "dirAssets/Sonic.png"
-  //      texture = engine.Resources().LoadTexture("zipAssets/Textures/Omori_Sprite.png");
-		floortexture = engine.Resources().LoadTexture("zipAssets/Textures/floorTex.jpg");
-
-  //      previousTime_ = currentTime_ = 0.0f;
-
-  //      player_.AddComponent<engine4::Transform>();
-
-  //      auto* playerTransform = player_.GetComponent<engine4::Transform>();
-
-  //      playerTransform->SetScale({ 48.0f, 48.0f });
-
-  //      playerController_ = player_.AddComponent<engine4game::PlayerController>();
-
-  //      auto* playerCollider = player_.AddComponent<engine4game::CollisionComponent>();
-
-  //      playerCollider->size = { 48.0f, 48.0f };
-
-  //      auto* playerPhysics = player_.AddComponent<engine4::PhysicsComponent>();
-
-  //      playerPhysics->bodyType = b2_dynamicBody;
-  //      playerPhysics->density = 1.0f;
-  //      playerPhysics->friction = 0.3f;
-  //      playerPhysics->fixedRotation = true;
-
-  //      player_.Start();
-
-  //      physicsSystem_.CreateBoxBody(
-  //          *playerPhysics,
-  //          b2Vec2(playerTransform->GetPosition().x, playerTransform->GetPosition().y), 
-  //          b2Vec2(playerCollider->size.x, playerCollider->size.y)
-  //      );
-
-        floor_.AddComponent<engine4::Transform>();
-
-        auto* floorTransform = floor_.GetComponent<engine4::Transform>();
-
-        floorTransform->SetPosition({ 0.0f, 300.0f });
-		floorTransform->SetScale({ 640.0f, 128.0f });
-
-        auto* floorCollider = floor_.AddComponent<engine4game::CollisionComponent>();
-
-        floorCollider->size = { 640.0f, 128.0f };
-
-        auto* floorPhysics = floor_.AddComponent<engine4::PhysicsComponent>();
-
-        floorPhysics->bodyType = b2_staticBody;
-
-        floor_.Start();
-
-        physicsSystem_.CreateBoxBody(
-            *floorPhysics,
-           b2Vec2(floorTransform->GetPosition().x, floorTransform->GetPosition().y),
-           b2Vec2(floorCollider->size.x, floorCollider->size.y)
-        );
+        engine.Graphics().SetCamera(&camera);
+        camera.SetZoom(1.0f);
 
         return true;
     }
 
     void DemoGame::FixedUpdate(engine4::Engine& engine, float seconds)
     {
-        previousTime_ = currentTime_;
-        currentTime_ += seconds;
+        /*previousTime_ = currentTime_;
+        currentTime_ += seconds;*/
 
-        input_.Update();
+        input.Update();
 
-        bool up = input_.IsKeyDown(engine4::Key::Space);
-        bool down = input_.IsKeyDown(engine4::Key::Down);
-        bool left = input_.IsKeyDown(engine4::Key::Left);
-        bool right = input_.IsKeyDown(engine4::Key::Right);
+        if (input.IsKeyDown(engine4::Key::Escape)) engine.Quit();
 
-        //playerController_->SetMovementInput(up, down, left, right);
-        //physicsSystem_.Update(seconds);
+        bool up = input.IsKeyDown(engine4::Key::Space);
+        bool down = input.IsKeyDown(engine4::Key::Down);
+        bool left = input.IsKeyDown(engine4::Key::Left);
+        bool right = input.IsKeyDown(engine4::Key::Right);
 
-        if (!scene_.Objects().empty()) {
-            if (auto transform = scene_.Objects().front()->GetComponent<engine4::Transform>()) {
-                const float speed = 180.0f * seconds;
+        auto* playerController = scene_.GetComponent<engine4game::PlayerController>();
 
-                //engine4::Vector2 position = transform->GetPosition();
-                std::cout << "Position: (" << transform->Position.x << ", " << transform->Position.y << ")" << std::endl;
+        if (playerController)
+        {
+            playerController->SetMovementInput(up, down, left, right);
+        }
+        
+        for (const auto& object : scene_.Objects())
+        {
+            auto* transform = object->GetComponent<engine4::Transform>();
 
-                if (input_.IsKeyDown(engine4::Key::Left)) transform->Position.x -= speed;
-                if (input_.IsKeyDown(engine4::Key::Right)) transform->Position.x += speed;
-                if (input_.IsKeyDown(engine4::Key::Up)) transform->Position.y -= speed;
-                if (input_.IsKeyDown(engine4::Key::Down)) transform->Position.y += speed;
+            auto* physics = object->GetComponent<engine4::PhysicsComponent>();
 
-                transform->SetPosition(transform->Position);
-            }
+            //auto* collider = object->GetComponent<engine4game::CollisionComponent>();
+
+            if (!transform || !physics)
+                continue;
+
+            physicsSystem_.SynchroniseTransform(*physics, *transform, b2Vec2(transform->GetScale().x, transform->GetScale().y));
         }
 
-		scene_.FixedUpdate(engine, seconds);
+        if (input.IsKeyPressed(engine4::Key::K)) {
+            const auto path = engine.BasePath() / "Resources" / "Saves" / "SavedScene.json";
+            engine4::SceneSerialiser::Save(scene_, path);
+            std::cout << "Saved scene to " << path << '\n';
+        }
 
-        //auto* playerTransform = player_.GetComponent<engine4::Transform>();
-        //auto* playerPhysics = player_.GetComponent<engine4::PhysicsComponent>();
-        //auto* playerCollider = player_.GetComponent<engine4game::CollisionComponent>();
+        if (input.IsKeyPressed(engine4::Key::L) && engine.FileSystem().Exists("saved/SavedScene.json"))
+        {
+            scene_.ShutdownPhysics(physicsSystem_);
 
-        //if (playerTransform && playerPhysics && playerCollider)
-        //{
-        //    physicsSystem_.SynchroniseTransform(
-        //        *playerPhysics,
-        //        *playerTransform,
-        //        b2Vec2(playerCollider->size.x, playerCollider->size.y)
-        //    );
-        //}
+            scene_ = engine4::SceneSerialiser::FromJson(engine.FileSystem().ReadText("saved/SavedScene.json"));
 
-        floor_.Update(seconds);
+            scene_.InitialisePhysics(physicsSystem_);
 
-        //std::vector<engine4::GameObject*> objects = {&player_, &floor_};
+            std::cout << "Reloaded saved scene\n";
+        }
 
-        //collisionSystem_.Update(objects);
+        scene_.FixedUpdate(engine, seconds);
+
+		scene_.UpdatePhysics(physicsSystem_, seconds);
+
+        auto& player = scene_.Objects()[0];
+
+        auto* transform = player->GetComponent<engine4::Transform>();
+
+        if (transform)
+        {
+            camera.CameraFollow(*transform);
+        }
     }
 
     void DemoGame::Render(engine4::Engine& engine)
@@ -174,47 +155,6 @@ namespace engine4game {
         engine.Graphics().Clear(173, 216, 230);
 
 		scene_.Render(engine);
-    //    if (texture)
-    //    {
-    //        auto* transform = player_.GetComponent<engine4::Transform>();
-
-    //        if (transform)
-    //        {
-    //            engine4::Vector2 position = transform->GetPosition();
-				//engine4::Vector2 scale = transform->GetScale();
-
-    //            engine.Graphics().DrawSpriteImmediate(
-    //                *texture,
-    //                {
-    //                    position.x,
-    //                    position.y,
-    //                    scale.x,
-    //                    scale.y
-    //                }
-    //            );
-    //        }
-    //    }
-
-        if (floortexture)
-        {
-            auto* transform = floor_.GetComponent<engine4::Transform>();
-
-            if (transform)
-            {
-                engine4::Vector2 position = transform->GetPosition();
-                engine4::Vector2 scale = transform->GetScale();
-
-                engine.Graphics().DrawSpriteImmediate(
-                    *floortexture,
-                    {
-                        position.x,
-                        position.y,
-                        scale.x,
-                        scale.y
-                    }
-                );
-            }
-        }
 
         RenderImGui(engine);
     }
@@ -227,7 +167,7 @@ namespace engine4game {
 
         if (ImGui::Button("Click Me"))
         {
-//            LOG_ENGINE_INFO("Click!");
+            LOG_ENGINE_INFO("Click!");
         }
 
 
@@ -236,9 +176,12 @@ namespace engine4game {
 
 
     void DemoGame::Stop(engine4::Engine& engine) {
+        scene_.ShutdownPhysics(physicsSystem_);
+
         engine.FileSystem().Unmount("text");
         engine.FileSystem().Unmount("dirAssets");
         engine.FileSystem().Unmount("zipAssets");
+        engine.FileSystem().Unmount("saved");
     }
 
 }

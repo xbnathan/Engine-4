@@ -1,7 +1,11 @@
 #pragma once
 
+#include <string>
+
 namespace engine4 {
+
     class GameObject;
+    class Engine;
 
     class Component
     {
@@ -10,6 +14,8 @@ namespace engine4 {
 
     public:
         virtual ~Component() = default;
+
+        virtual std::string GetTypeName() const = 0;
 
         void SetGameObject(GameObject* gameObject) noexcept
         {
@@ -24,6 +30,6 @@ namespace engine4 {
         virtual void Start() {}
         virtual void Update(float deltaTime) {}
         virtual void FixedUpdate(float fixedDeltaTime) {}
-        virtual void Render() {}
+        virtual void Render(Engine& engine) {}
     };
 }

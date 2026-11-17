@@ -32,6 +32,11 @@ namespace engine4 {
         return root_ + RelativePath(path);
     }
 
+    void ZFS::CreateDirectory(const std::string& path)
+    {
+        throw std::runtime_error("Cannot create directories in a read-only ZIP filesystem");
+    }
+
     bool ZFS::Exists(const std::string& path) const {
         const auto entry = ResolvePath(path);
         const auto index = mz_zip_reader_locate_file(
@@ -66,6 +71,11 @@ namespace engine4 {
         }
 
         return data;
+    }
+
+    void ZFS::WriteFile(const std::string& path, const std::vector<std::byte>& data)
+    {
+        throw std::runtime_error("Cannot write files to a read-only ZIP filesystem");
     }
 
 }

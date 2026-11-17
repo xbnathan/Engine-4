@@ -37,14 +37,14 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(SDL3)
 
-#FetchContent_Declare(
-#	spdlog
-#	GIT_REPOSITORY https://github.com/gabime/spdlog.git
-#	GIT_TAG v1.17.0
-#	GIT_SHALLOW TRUE
-#)
+FetchContent_Declare(
+	spdlog
+	GIT_REPOSITORY https://github.com/gabime/spdlog.git
+	GIT_TAG v1.17.0
+	GIT_SHALLOW TRUE
+)
 
-#FetchContent_MakeAvailable(spdlog)
+FetchContent_MakeAvailable(spdlog)
 
 set(SDLIMAGE_AVIF OFF CACHE BOOL "" FORCE)
 set(SDLIMAGE_JPG ON CACHE BOOL "" FORCE)
@@ -124,6 +124,8 @@ add_library(Engine SHARED
     Engine/src/ZFS.cpp
     Engine/src/VFS.cpp
 
+    Engine/src/Camera.cpp
+
     ${imgui_SOURCE_DIR}/imgui.cpp
     ${imgui_SOURCE_DIR}/imgui_draw.cpp
     ${imgui_SOURCE_DIR}/imgui_tables.cpp
@@ -136,7 +138,7 @@ set_target_properties(Engine PROPERTIES
     WINDOWS_EXPORT_ALL_SYMBOLS ON
 )
 
-#add_library(Log SHARED Log/src/Log.cpp)
+add_library(Log SHARED Log/src/Log.cpp)
 
 add_executable(Engine4Game GameApp/src/Engine4Game.cpp)
 add_executable(Engine4Editor EditorApp/src/Engine4Editor.cpp)
@@ -146,7 +148,7 @@ target_include_directories(Engine PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURC
 target_include_directories(Engine PUBLIC Engine/include)
 target_include_directories(Game PUBLIC Game/include)
 
-#target_include_directories(Log PUBLIC Log/include ${CMAKE_CURRENT_SOURCE_DIR}/Engine/include)
+target_include_directories(Log PUBLIC Log/include ${CMAKE_CURRENT_SOURCE_DIR}/Engine/include)
 
 
 target_include_directories(Engine PUBLIC
@@ -158,30 +160,34 @@ target_include_directories(Game PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/Game/include
 )
 
-#target_include_directories(Log PUBLIC
- #   ${CMAKE_CURRENT_SOURCE_DIR}/Log/include
-  #  ${CMAKE_CURRENT_SOURCE_DIR}/Engine/include
-#)
+target_include_directories(Log PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/Log/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/Engine/include
+)
 
 target_include_directories(Engine PUBLIC
     ${imgui_SOURCE_DIR}
     ${imgui_SOURCE_DIR}/backends
 )
 
-#target_link_libraries(Log PUBLIC spdlog::spdlog)
+target_link_libraries(Log PUBLIC spdlog::spdlog)
 
 target_link_libraries(Game PUBLIC 
-    Engine 
+    Engine
 )
 
-#target_link_libraries(Engine PUBLIC Log)
+target_link_libraries(Game PRIVATE
+    nlohmann_json::nlohmann_json
+)
+
+target_link_libraries(Engine PUBLIC Log)
 
 target_link_libraries(Engine4Game PRIVATE Game)
 
 target_link_libraries(Engine4Editor PRIVATE Game)
 
 target_link_libraries(Engine PRIVATE
-    #spdlog::spdlog
+    spdlog::spdlog
     miniz
     nlohmann_json::nlohmann_json
 )
@@ -193,7 +199,7 @@ target_link_libraries(Engine PUBLIC
 )
 
 target_compile_definitions(Engine PRIVATE ENGINE_BUILD_DLL )
-#target_compile_definitions(Log PRIVATE LOG_BUILD_DLL)
+target_compile_definitions(Log PRIVATE LOG_BUILD_DLL)
 
 foreach(app_target IN ITEMS Engine4Game Engine4Editor)
     add_custom_target(${app_target}Resources

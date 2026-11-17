@@ -1,5 +1,6 @@
 #pragma once
 #include <engine4/Engine.h>
+#include <engine4/Camera.h>
 
 #include <memory>
 #include <string>
@@ -34,6 +35,9 @@ namespace engine4 {
 
 		std::unique_ptr<Texture> CreateTexture(const std::vector<std::byte>& bytes);
 
+		void SetCamera(Camera* camera);
+		void ResetCamera();
+
 		void Clear(std::uint8_t red, std::uint8_t green, std::uint8_t blue);
 
 	private:
@@ -44,5 +48,6 @@ namespace engine4 {
 		std::unique_ptr<Impl> impl_;
 
 		SDL_Window* window = nullptr;
+		Camera* activeCamera = nullptr;
 	};
 }

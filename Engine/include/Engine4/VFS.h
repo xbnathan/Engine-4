@@ -23,9 +23,12 @@ namespace engine4 {
         void Mount(const std::string& name, std::unique_ptr<FileSystem> fileSystem);
         bool Unmount(const std::string& name);
 
+        void CreateDirectory(const std::string& path);
+
         bool Exists(const std::string& path) const;
         std::vector<std::byte> ReadFile(const std::string& path) const;
         std::string ReadText(const std::string& path) const;
+        void WriteFile(const std::string& path, const std::vector<std::byte>& data);
 
     private:
         using MountTable = std::map<std::string, std::unique_ptr<FileSystem>>;

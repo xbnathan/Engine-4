@@ -7,7 +7,7 @@
 
 #include "engine4/PhysicsComponent.h"
 #include <box2d/box2d.h>
-//#include <Log.h>
+#include <Log.h>
 
 namespace engine4game {
 
@@ -35,7 +35,7 @@ namespace engine4game {
                 physics = gameObject->GetComponent<engine4::PhysicsComponent>();
         }
 
-        void Update(float deltaTime) override
+        void FixedUpdate(float deltaTime) override
         {
             if (!physics || !b2Body_IsValid(physics->bodyId))
                 return;
@@ -80,6 +80,11 @@ namespace engine4game {
         {
             if (speed >= 0.0f)
                 moveSpeed = speed;
+        }
+
+        std::string GetTypeName() const override
+        {
+            return "PlayerController";
         }
 
         float GetMoveSpeed()

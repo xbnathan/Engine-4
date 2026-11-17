@@ -23,6 +23,13 @@ namespace engine4 {
                 y + other.y
             };
         }
+
+        Vector2& operator+=(const Vector2& other)
+        {
+            x += other.x;
+            y += other.y;
+            return *this;
+        }
     };
 
     class Transform : public Component
@@ -37,6 +44,11 @@ namespace engine4 {
 		using Component::Component;
         Transform() = default;
         ~Transform() override = default;
+
+        std::string GetTypeName() const override
+        {
+            return "Transform";
+        }
 
         const Vector2& GetPosition() const noexcept
         {

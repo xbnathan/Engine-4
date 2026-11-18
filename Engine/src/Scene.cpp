@@ -69,17 +69,23 @@ namespace engine4 {
 
     void Scene::Start() {
         for (auto& object : objects_) {
-            object->Start();
+            if (!object->Parent()) {
+                object->Start();
+            }
         }
     }
     void Scene::FixedUpdate(Engine& engine, float dt) {
         for (auto& object : objects_) {
-            object->FixedUpdate(dt);
+            if (!object->Parent()) {
+                object->FixedUpdate(dt);
+            }
         }
     }
     void Scene::Render(Engine& engine) {
         for (auto& object : objects_) {
-            object->Render(engine);
+            if (!object->Parent()) {
+                object->Render(engine);
+            }
         }
     }
 }

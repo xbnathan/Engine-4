@@ -1,6 +1,7 @@
 #pragma once
-#include <engine4/Engine.h>
-#include <engine4/Camera.h>
+#include <Engine4/Engine.h>
+#include <Engine4/Camera.h>
+#include <Engine4/Transform.h>
 
 #include <memory>
 #include <string>
@@ -18,6 +19,19 @@ namespace engine4 {
 		float x = 0.0f, y = 0.0f, width = 0.0f, height = 0.0f;
 	};
 
+	struct Color {
+		std::uint8_t r = 255, g = 255, b = 255, a = 255;
+	};
+
+	struct SpriteCommand {
+		std::shared_ptr<const Texture> texture;
+		Rect rect;
+		float rotation;
+		engine4::Vector2 scale;
+		Color tint;
+		int layer;
+	};
+
 	class ENGINE_API Renderer final {
 	public:
 
@@ -29,8 +43,12 @@ namespace engine4 {
 		bool VsyncEnabled() const noexcept;
 
 		void BeginFrame();		//Clear the previous frame and prepare for rendering the next frame	
+		void BeginPass();
 		void PresentFrame();	//Present the rendered frame to the screen
 
+		void Submit(SpriteCommand command);
+
+		void DrawSpriteImmediate(const Texture& tex, Rect rect, Color tint);
 		void DrawSpriteImmediate(const Texture& tex, Rect rect); //Draw a sprite immediately to the screen, without sorting or batching
 
 		std::unique_ptr<Texture> CreateTexture(const std::vector<std::byte>& bytes);
@@ -39,6 +57,8 @@ namespace engine4 {
 		void ResetCamera();
 
 		void Clear(std::uint8_t red, std::uint8_t green, std::uint8_t blue);
+
+		void Shutdown() noexcept;
 
 	private:
 		// The specifics of our engine implementation are hidden in Impl. 

@@ -18,6 +18,8 @@ namespace engine4 {
         bool updating = false;
         std::uint64_t Id;
         std::string Name;
+        GameObject* parent_ = nullptr;
+        std::vector<GameObject*> children_;
 
         bool IsPendingRemoval(Component* component) const
         {
@@ -47,6 +49,7 @@ namespace engine4 {
             PendingComponentRemove.clear();
         }
 
+
     public:
         GameObject() = default;
         GameObject(std::uint64_t id, std::string name) : Id(id), Name(std::move(name)) {};
@@ -58,11 +61,13 @@ namespace engine4 {
         std::uint64_t GetId() const noexcept { return Id; }
         const std::string& GetName() const noexcept { return Name; }
         const std::vector<std::unique_ptr<Component>>& GetComponents() const noexcept { return Components; }
+        GameObject* Parent() const noexcept { return parent_; }
+        const std::vector<GameObject*>& Children() const noexcept { return children_; }
 
         template<class T>
         T* AddComponent()
         {
-            auto component = std::make_unique<T>();
+            auto component = std::make_unique<T>(*this);
             T* ptr = component.get();
 
             ptr->SetGameObject(this);
@@ -174,6 +179,25 @@ namespace engine4 {
 
             updating = false;
             HandleRemovals();
+        }
+
+        void SetParent(GameObject* parent)
+        {
+            if (parent == parent_)
+                return;
+
+            //We need to make sure that one of the ancestors of this object is not the new parent, otherwise we would create a cyclical hierarcy.
+            for (auto* ancestor = parent; ancestor != nullptr; ancestor = ancestor->parent_) {
+                if (ancestor == this)
+                    return;
+            }
+            if (parent_) {
+                std::erase(parent_->children_, this);
+            }
+            parent_ = parent;
+            if (parent_) {
+                parent_->children_.push_back(this);
+            }
         }
     };
 

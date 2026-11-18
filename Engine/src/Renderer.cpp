@@ -37,6 +37,7 @@ namespace engine4 {
 		};
 		std::unique_ptr<SDL_Renderer, RendererDeleter> renderer;
         bool vsyncEnabled = false;
+        std::vector<SpriteCommand> renderQueue;
 	};
 
 	Renderer::Renderer(SDL_Window* window) : 
@@ -65,16 +66,32 @@ namespace engine4 {
         }
     }
 
+    void Renderer::BeginPass()
+    {
+        impl_->renderQueue.clear();
+        SDL_SetRenderDrawColor(impl_->renderer.get(), 100, 149, 237, 255);
+        SDL_RenderClear(impl_->renderer.get());
+    }
+
     void Renderer::PresentFrame()
     {
         ImGui::Render();
 
-        ImGui_ImplSDLRenderer3_RenderDrawData(
-            ImGui::GetDrawData(),
-            impl_->renderer.get()
-        );
+        ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), impl_->renderer.get());
+
+        //Comparison function for sorting the sprite commands by layer.
+        const auto sortFunction = [](const SpriteCommand& a, const SpriteCommand& b) { return a.layer < b.layer; };
+        std::stable_sort(impl_->renderQueue.begin(), impl_->renderQueue.end(), sortFunction);
+
+        for (const auto& command : impl_->renderQueue) {
+            DrawSpriteImmediate(*command.texture, command.rect);
+        }
 
         SDL_RenderPresent(impl_->renderer.get());
+    }
+
+    void Renderer::Submit(SpriteCommand command) {
+        impl_->renderQueue.push_back(std::move(command));
     }
 
     std::unique_ptr<Texture> Renderer::CreateTexture(const std::vector<std::byte>& bytes)
@@ -108,6 +125,10 @@ namespace engine4 {
     void Renderer::ResetCamera()
     {
         activeCamera = nullptr;
+    }
+
+    void Renderer::DrawSpriteImmediate(const Texture& tex, Rect rect, Color tint) {
+        DrawSpriteImmediate(tex, rect);
     }
 
     void Renderer::DrawSpriteImmediate(const Texture& tex, Rect rect)
@@ -161,5 +182,9 @@ namespace engine4 {
         if (!SDL_RenderClear(impl_->renderer.get())) {
             throw std::runtime_error(SDL_GetError());
         }
+    }
+
+    void Renderer::Shutdown() noexcept {
+        impl_->renderer.reset();
     }
 }

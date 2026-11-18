@@ -6,6 +6,7 @@
 #include <fstream>
 #include <stdexcept>
 #include <unordered_map>
+#include "Log.h"
 
 namespace engine4 {
     using json = nlohmann::json;
@@ -76,6 +77,16 @@ namespace engine4 {
 
                     it->second(object, entry);
                 }
+            }
+        }
+        // Parents are linked after all objects exist, so their order in JSON does not matter.
+        const auto& objects = data.at("objects");
+        for (std::size_t i = 0; i < objects.size(); ++i) {
+            if (objects[i].contains("parent")) {
+                const auto parentIndex = objects[i].at("parent").get<std::size_t>();
+                scene.Objects()[i]->SetParent(scene.Objects().at(parentIndex).get());
+
+                LOG_INFO("Set Parent!! YIPPEE :))");
             }
         }
         scene.Start(); 

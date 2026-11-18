@@ -11,11 +11,17 @@ namespace engine4 {
     {
     protected:
         GameObject* gameObject = nullptr;
+        GameObject& owner_;
 
     public:
+        explicit Component(GameObject& owner) noexcept : owner_(owner) {}
         virtual ~Component() = default;
+        Component(const Component&) = delete;
+        Component& operator=(const Component&) = delete;
 
         virtual std::string GetTypeName() const = 0;
+
+        GameObject& Owner() const noexcept { return owner_; }
 
         void SetGameObject(GameObject* gameObject) noexcept
         {

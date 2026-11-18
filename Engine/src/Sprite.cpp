@@ -12,8 +12,8 @@ namespace engine4 {
         const Transform* transform = gameObject->GetComponent<Transform>();
         if(transform)
         {
-            const engine4::Vector2 position = transform->GetPosition();
-			engine4::Rect rect{ position.x, position.y, size.x, size.y };
+            const auto world = transform->World();
+			engine4::Rect rect{ world.position.x, world.position.y, size.x, size.y };
             engine.Graphics().DrawSpriteImmediate(*texture_, rect);
         }
     }

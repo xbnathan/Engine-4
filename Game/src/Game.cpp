@@ -86,9 +86,6 @@ namespace engine4game {
 
     void DemoGame::FixedUpdate(engine4::Engine& engine, float seconds)
     {
-        /*previousTime_ = currentTime_;
-        currentTime_ += seconds;*/
-
         input.Update();
 
         if (input.IsKeyDown(engine4::Key::Escape)) engine.Quit();
@@ -177,6 +174,9 @@ namespace engine4game {
 
     void DemoGame::Stop(engine4::Engine& engine) {
         scene_.ShutdownPhysics(physicsSystem_);
+
+        scene_ = engine4::Scene{}; // Release components and textures before clearing resources.
+        engine.Resources().Clear();
 
         engine.FileSystem().Unmount("text");
         engine.FileSystem().Unmount("dirAssets");

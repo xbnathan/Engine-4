@@ -32,6 +32,33 @@
       ]
     },
     {
+      "name": "Child",
+      "parent": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "posX": 10,
+          "posY": 15,
+          "scaleX": 36,
+          "scaleY": 36
+        },
+        {
+          "type": "Sprite",
+          "texture": "zipAssets/Textures/Basil_Sprite.webp",
+          "width": 36,
+          "height": 36
+        },
+        {
+          "type": "PhysicsComponent",
+          "bodyType": "dynamic",
+          "density": 1.0,
+          "friction": 0.3,
+          "restitution": 0.0,
+          "fixedRotation": true
+        }
+      ]
+    },
+    {
       "name": "Floor",
       "active": true,
       "components": [

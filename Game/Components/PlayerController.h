@@ -29,6 +29,8 @@ namespace engine4game {
         float jumpForce = 200.0f;
 
     public:
+        explicit PlayerController(engine4::GameObject& owner) : engine4::Component(owner) {}
+
         void Start() override
         {
             if (gameObject)

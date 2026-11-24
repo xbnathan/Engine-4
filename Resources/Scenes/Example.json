@@ -37,21 +37,21 @@
       "components": [
         {
           "type": "Transform",
-          "posX": 10,
-          "posY": 15,
-          "scaleX": 36,
-          "scaleY": 36
+          "posX": 0.5,
+          "posY": 0,
+          "scaleX": 96,
+          "scaleY": 96
         },
         {
           "type": "Sprite",
-          "texture": "zipAssets/Textures/Basil_Sprite.webp",
-          "width": 36,
-          "height": 36
+          "texture": "zipAssets/Textures/Omori_Sprite.png",
+          "width": 48,
+          "height": 48
         },
         {
           "type": "PhysicsComponent",
           "bodyType": "dynamic",
-          "density": 1.0,
+          "density": 0.0,
           "friction": 0.3,
           "restitution": 0.0,
           "fixedRotation": true

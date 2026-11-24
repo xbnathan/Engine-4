@@ -8,6 +8,8 @@ namespace engine4
     class PhysicsComponent : public Component
     {
     public:
+        explicit PhysicsComponent(GameObject& owner) : Component(owner) {}
+
         std::string GetTypeName() const override { return "PhysicsComponent"; }
 
         b2BodyType bodyType = b2_dynamicBody;

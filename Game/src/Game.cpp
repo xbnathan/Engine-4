@@ -71,8 +71,6 @@ namespace engine4game {
 
         scene_ = engine4::SceneSerialiser::FromJson(engine.FileSystem().ReadText("zipAssets/Scenes/Example.json"));
 
-		scene_.Start();
-
 		scene_.InitialisePhysics(physicsSystem_);
 
         std::cout << "Loaded " << scene_.Name() << " (" << scene_.Objects().size()

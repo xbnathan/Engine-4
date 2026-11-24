@@ -39,7 +39,13 @@ namespace engine4 {
         engine4::Scene scene(data.at("name").get<std::string>());
 
         for (const auto& item : data.at("objects")) {
-            engine4::GameObject& object = scene.CreateObject(item.at("name").get<std::string>());
+            const std::string objectName = item.at("name").get<std::string>();
+
+            LOG_INFO("Creating object: {}", objectName);
+
+            engine4::GameObject& object = scene.CreateObject(objectName);
+
+            LOG_INFO("Objects currently in scene: {}", scene.Objects().size());
 
             for (const auto& entry : item.at("components")) {
 
@@ -79,6 +85,7 @@ namespace engine4 {
                 }
             }
         }
+        LOG_INFO("Total objects before parenting: {}", scene.Objects().size());
         // Parents are linked after all objects exist, so their order in JSON does not matter.
         const auto& objects = data.at("objects");
         for (std::size_t i = 0; i < objects.size(); ++i) {

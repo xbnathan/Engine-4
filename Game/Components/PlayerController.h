@@ -4,6 +4,7 @@
 #include "engine4/Component.h"
 #include "engine4/GameObject.h"
 #include "engine4/Transform.h"
+#include "Engine4/Scene.h"
 
 #include "engine4/PhysicsComponent.h"
 #include <box2d/box2d.h>

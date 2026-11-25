@@ -134,6 +134,9 @@ namespace engine4 {
                 if (!IsPendingRemoval(component.get()))
                     component->Start();
             }
+            for (auto* child : children_) {
+                child->Start();
+            }
 
             updating = false;
             HandleRemovals();
@@ -162,7 +165,9 @@ namespace engine4 {
                 if (!IsPendingRemoval(component.get()))
                     component->FixedUpdate(fixedDeltaTime);
             }
-
+            for (auto* child : children_) {
+                child->FixedUpdate(fixedDeltaTime);
+            }
             updating = false;
             HandleRemovals();
         }
@@ -176,7 +181,9 @@ namespace engine4 {
                 if (!IsPendingRemoval(component.get()))
                     component->Render(engine);
             }
-
+            for (auto* child : children_) {
+                child->Render(engine);
+            }
             updating = false;
             HandleRemovals();
         }

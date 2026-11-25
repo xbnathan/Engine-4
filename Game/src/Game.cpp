@@ -74,7 +74,7 @@ namespace engine4game {
 		scene_.InitialisePhysics(physicsSystem_);
 
         std::cout << "Loaded " << scene_.Name() << " (" << scene_.Objects().size()
-            << " objects). Arrows: move; Space: K; L: load save; Esc: quit." << std::endl;
+            << " objects). WASD: move; Space: K; L: load save; Esc: quit." << std::endl;
 
         engine.Graphics().SetCamera(&camera);
         camera.SetZoom(1.0f);
@@ -139,10 +139,25 @@ namespace engine4game {
 
         auto* transform = player->GetComponent<engine4::Transform>();
 
+        auto& child = scene_.Objects()[1];
+
+        auto* transform2 = child->GetComponent<engine4::Transform>();
+
         if (transform)
         {
             camera.CameraFollow(*transform);
         }
+
+        if (counter < 100000000000)
+        {
+            counter++;
+            LOG_TRACE("The child objects position x is {}", transform2->GetPosition().x);
+            LOG_TRACE("The child objects position y is {}", transform2->GetPosition().y);
+            LOG_WARN("The parents objects position x is {}", transform->GetPosition().x);
+            LOG_WARN("The parents objects position y is {}", transform->GetPosition().y);
+        }
+        else if (counter > 100000000000)
+            counter = 0;
     }
 
     void DemoGame::Render(engine4::Engine& engine)

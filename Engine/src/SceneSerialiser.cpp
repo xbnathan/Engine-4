@@ -55,6 +55,10 @@ namespace engine4 {
                     Transform* transform = object.AddComponent<Transform>();
                     transform->Position = {entry.at("posX").get<float>(), entry.at("posY").get<float>()};
 					transform->Scale = { entry.value("scaleX", 1.0f), entry.value("scaleY", 1.0f) };
+
+                    LOG_ENGINE_INFO("Object is {}", object.GetName());
+                    LOG_ENGINE_INFO("Its position x is {}", transform->Position.x);
+                    LOG_ENGINE_INFO("Its position y is {}", transform->Position.y);
                 } 
                 else if (type == "PhysicsComponent") {
                     PhysicsComponent* physics = object.AddComponent<PhysicsComponent>();
@@ -68,6 +72,7 @@ namespace engine4 {
                     Sprite* sprite = object.AddComponent<Sprite>();
                     sprite->texturePath = entry.at("texture").get<std::string>();
                     sprite->size = {entry.at("width").get<float>(), entry.at("height").get<float>()};
+                    sprite->layer = entry.value("layer", 0);
 				}  
                 else
                 {
@@ -85,15 +90,12 @@ namespace engine4 {
                 }
             }
         }
-        LOG_INFO("Total objects before parenting: {}", scene.Objects().size());
         // Parents are linked after all objects exist, so their order in JSON does not matter.
         const auto& objects = data.at("objects");
         for (std::size_t i = 0; i < objects.size(); ++i) {
             if (objects[i].contains("parent")) {
                 const auto parentIndex = objects[i].at("parent").get<std::size_t>();
                 scene.Objects()[i]->SetParent(scene.Objects().at(parentIndex).get());
-
-                LOG_INFO("Set Parent!! YIPPEE :))");
             }
         }
         scene.Start(); 
@@ -107,6 +109,17 @@ namespace engine4 {
                 {"name", object->GetName()},
                 {"components", json::array()}
             };
+            if (object->Parent()) {
+                for (std::size_t i = 0; i < scene.Objects().size(); ++i) {
+                    if (scene.Objects()[i].get() == object->Parent()) {
+                        item["parent"] = i;
+                        break;
+                    }
+                }
+            }
+
+            LOG_ENGINE_INFO("Preparing to save {}", object->GetName());
+
             for (const auto& component : object->GetComponents()) {
                 if (const auto* transform = dynamic_cast<const Transform*>(component.get()))
                 {
@@ -115,6 +128,10 @@ namespace engine4 {
                         {"posX", transform->Position.x}, {"posY", transform->Position.y},
                         {"scaleX", transform->Scale.x}, {"scaleY", transform->Scale.y}
                     });
+
+                    LOG_ENGINE_INFO("Object is {}", object->GetName());
+                    LOG_ENGINE_INFO("Its position x is {}", transform->Position.x);
+                    LOG_ENGINE_INFO("Its position y is {}", transform->Position.y);
                 }
                 else if (const auto* physics = dynamic_cast<const PhysicsComponent*>(component.get()))
                 {
@@ -132,7 +149,8 @@ namespace engine4 {
                     item["components"].push_back({
                         {"type", "Sprite"},
                         {"texture", sprite->texturePath},
-                        {"width", sprite->size.x}, {"height", sprite->size.y}
+                        {"width", sprite->size.x}, {"height", sprite->size.y},
+                        {"layer", sprite->layer}
                     });
                 }
                 else

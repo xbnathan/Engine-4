@@ -42,14 +42,13 @@ namespace engine4 {
 
 		bool VsyncEnabled() const noexcept;
 
-		void BeginFrame();		//Clear the previous frame and prepare for rendering the next frame	
 		void BeginPass();
 		void PresentFrame();	//Present the rendered frame to the screen
 
 		void Submit(SpriteCommand command);
 
 		void DrawSpriteImmediate(const Texture& tex, Rect rect, Color tint);
-		void DrawSpriteImmediate(const Texture& tex, Rect rect); //Draw a sprite immediately to the screen, without sorting or batching
+		void DrawSpriteImmediate(const Texture& tex, Rect rect, float roatation, Vector2 scale, Color tint); //Draw a sprite immediately to the screen, without sorting or batching
 
 		std::unique_ptr<Texture> CreateTexture(const std::vector<std::byte>& bytes);
 

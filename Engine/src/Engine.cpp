@@ -140,7 +140,7 @@ namespace engine4 {
                 }
                 if (impl_->quit) break;
 
-                impl_->renderer->BeginFrame();
+                impl_->renderer->BeginPass();
 
                 application.Render(*this);
 

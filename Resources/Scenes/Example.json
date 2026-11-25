@@ -9,14 +9,15 @@
           "type": "Transform",
           "posX": 10,
           "posY": 15,
-          "scaleX": 48,
-          "scaleY": 48
+          "scaleX": 1,
+          "scaleY": 1
         },
         {
           "type": "Sprite",
           "texture": "zipAssets/Textures/Omori_Sprite.png",
           "width": 48,
-          "height": 48
+          "height": 48,
+          "layer": 2
         },
         {
           "type": "PhysicsComponent",
@@ -37,24 +38,17 @@
       "components": [
         {
           "type": "Transform",
-          "posX": 0.5,
-          "posY": 0,
-          "scaleX": 96,
-          "scaleY": 96
+          "posX": 30,
+          "posY": 15,
+          "scaleX": 0.7,
+          "scaleY": 0.7
         },
         {
           "type": "Sprite",
           "texture": "zipAssets/Textures/Omori_Sprite.png",
           "width": 48,
-          "height": 48
-        },
-        {
-          "type": "PhysicsComponent",
-          "bodyType": "dynamic",
-          "density": 0.0,
-          "friction": 0.3,
-          "restitution": 0.0,
-          "fixedRotation": true
+          "height": 48,
+          "layer": 1
         }
       ]
     },
@@ -66,14 +60,15 @@
           "type": "Transform",
           "posX": 0,
           "posY": 300,
-          "scaleX": 648,
-          "scaleY": 128
+          "scaleX": 1,
+          "scaleY": 1
         },
         {
           "type": "Sprite",
           "texture": "zipAssets/Textures/floorTex.jpg",
           "width": 648,
-          "height": 128
+          "height": 128,
+          "layer": 0
         },
         {
           "type": "PhysicsComponent",

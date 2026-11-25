@@ -2,6 +2,7 @@
 #include <Engine4/PhysicsSystem.h>
 #include <Engine4/Transform.h>
 #include <Engine4/PhysicsComponent.h>
+#include <Engine4/Sprite.h>
 #include <box2d/box2d.h>
 
 namespace engine4 {
@@ -21,7 +22,7 @@ namespace engine4 {
         for (auto& object : objects_)
         {
             auto* transform = object->GetComponent<Transform>();
-
+            auto* sprite = object->GetComponent<Sprite>();
             auto* physics = object->GetComponent<PhysicsComponent>();
 
             if (!transform || !physics)
@@ -30,7 +31,7 @@ namespace engine4 {
             physicsSystem.CreateBoxBody(
                 *physics,
                 b2Vec2(transform->GetPosition().x, transform->GetPosition().y),
-                b2Vec2(transform->GetScale().x, transform->GetScale().y)
+                b2Vec2(sprite->size.x, sprite->size.y)
             );
         }
     }
@@ -42,7 +43,7 @@ namespace engine4 {
         for (auto& object : objects_)
         {
             auto* transform = object->GetComponent<Transform>();
-
+            auto* sprite = object->GetComponent<Sprite>();
             auto* physics = object->GetComponent<PhysicsComponent>();
 
             if (!transform || !physics)
@@ -51,7 +52,7 @@ namespace engine4 {
             physicsSystem.SynchroniseTransform(
                 *physics,
                 *transform,
-                b2Vec2(transform->GetScale().x, transform->GetScale().y)
+                b2Vec2(sprite->size.x, sprite->size.y)
             );
         }
     }
@@ -69,23 +70,23 @@ namespace engine4 {
 
     void Scene::Start() {
         for (auto& object : objects_) {
-            //if (!object->Parent()) {
+            if (!object->Parent()) {
                 object->Start();
-            //}
+            }
         }
     }
     void Scene::FixedUpdate(Engine& engine, float dt) {
         for (auto& object : objects_) {
-            //if (!object->Parent()) {
+            if (!object->Parent()) {
                 object->FixedUpdate(dt);
-            //}
+            }
         }
     }
     void Scene::Render(Engine& engine) {
         for (auto& object : objects_) {
-            //if (!object->Parent()) {
+            if (!object->Parent()) {
                 object->Render(engine);
-            //}
+            }
         }
     }
 }

@@ -39,6 +39,7 @@ namespace engine4game {
 
        float previousTime_ = 0.0f;
        float currentTime_ = 0.0f;
+       int counter = 0;
    };
 
 }

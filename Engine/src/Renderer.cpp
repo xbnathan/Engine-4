@@ -7,7 +7,13 @@
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_sdlrenderer3.h"
+#include <Log.h>
 namespace engine4 {
+
+    SDL_FColor SdlColor(Color color) {
+        constexpr float scale = 1.0f / 255.0f;
+        return { color.r * scale, color.g * scale, color.b * scale, color.a * scale };
+    }
 
 	struct Renderer::Impl {
         Impl(SDL_Window* window)
@@ -51,23 +57,12 @@ namespace engine4 {
         return impl_->vsyncEnabled;
     }
 
-    void Renderer::BeginFrame()
+    void Renderer::BeginPass()
     {
         ImGui_ImplSDLRenderer3_NewFrame();
         ImGui_ImplSDL3_NewFrame();
         ImGui::NewFrame();
 
-        if (!SDL_SetRenderDrawColor(impl_->renderer.get(), 0, 0, 0, 255)) {
-            throw std::runtime_error(SDL_GetError());
-        }
-
-        if (!SDL_RenderClear(impl_->renderer.get())) {
-            throw std::runtime_error(SDL_GetError());
-        }
-    }
-
-    void Renderer::BeginPass()
-    {
         impl_->renderQueue.clear();
         SDL_SetRenderDrawColor(impl_->renderer.get(), 100, 149, 237, 255);
         SDL_RenderClear(impl_->renderer.get());
@@ -75,17 +70,17 @@ namespace engine4 {
 
     void Renderer::PresentFrame()
     {
-        ImGui::Render();
-
-        ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), impl_->renderer.get());
-
         //Comparison function for sorting the sprite commands by layer.
         const auto sortFunction = [](const SpriteCommand& a, const SpriteCommand& b) { return a.layer < b.layer; };
         std::stable_sort(impl_->renderQueue.begin(), impl_->renderQueue.end(), sortFunction);
 
         for (const auto& command : impl_->renderQueue) {
-            DrawSpriteImmediate(*command.texture, command.rect);
+            DrawSpriteImmediate(*command.texture, command.rect, command.rotation, command.scale, command.tint);
         }
+
+        ImGui::Render();
+
+        ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), impl_->renderer.get());
 
         SDL_RenderPresent(impl_->renderer.get());
     }
@@ -128,23 +123,25 @@ namespace engine4 {
     }
 
     void Renderer::DrawSpriteImmediate(const Texture& tex, Rect rect, Color tint) {
-        DrawSpriteImmediate(tex, rect);
+        DrawSpriteImmediate(tex, rect, 0.0f, {1.0f, 1.0f}, tint);
     }
 
-    void Renderer::DrawSpriteImmediate(const Texture& tex, Rect rect)
+    void Renderer::DrawSpriteImmediate(const Texture& tex, Rect rect, float rotation, Vector2 scale, Color tint)
     {
         const auto* sdlTex = dynamic_cast<const TextureSDL*>(&tex);
 
         if (!sdlTex) {
-            throw std::runtime_error(
-                "Texture is not compatible with the SDL renderer");
+            throw std::runtime_error("Texture is not compatible with the SDL renderer");
         }
+
+        const float w = rect.width * scale.x;
+        const float h = rect.height * scale.y;
 
         SDL_FRect dstRect = {
             rect.x,
             rect.y,
-            rect.width,
-            rect.height
+            w,
+            h
         };
 
         if (activeCamera)

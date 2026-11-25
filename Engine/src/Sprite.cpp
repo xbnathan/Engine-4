@@ -1,7 +1,6 @@
 #include <Engine4/Sprite.h>
 #include <Engine4/Transform.h>
 #include <Engine4/GameObject.h>
-#include <Engine4/Renderer.h>
 #include <Engine4/ResourceManager.h>
 #include <Log.h>
 
@@ -20,7 +19,7 @@ namespace engine4 {
             return;
         }
 
-        const Transform* transform = gameObject->GetComponent<Transform>();
+        const Transform* transform = Owner().GetComponent<Transform>();
 
         if (!transform)
         {
@@ -28,19 +27,18 @@ namespace engine4 {
             return;
         }
 
-        const auto world = transform->World();
+        if (transform)
+        {
+            const auto world = transform->World();
 
-        LOG_INFO("Sprite position: X = {}, Y = {}",
-            world.position.x,
-            world.position.y);
+            engine4::Rect rect{
+                world.position.x,
+                world.position.y,
+                size.x,
+                size.y
+            };
 
-        engine4::Rect rect{
-            world.position.x,
-            world.position.y,
-            size.x,
-            size.y
-        };
-
-        engine.Graphics().DrawSpriteImmediate(*texture_, rect);
+            engine.Graphics().Submit(engine4::SpriteCommand{ texture_, rect, world.rotation, world.scale, tint, layer });
+        }
     }
 }

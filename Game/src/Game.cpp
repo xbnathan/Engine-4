@@ -99,24 +99,13 @@ namespace engine4game {
         {
             playerController->SetMovementInput(up, down, left, right);
         }
-        
-        for (const auto& object : scene_.Objects())
-        {
-            auto* transform = object->GetComponent<engine4::Transform>();
-
-            auto* physics = object->GetComponent<engine4::PhysicsComponent>();
-
-            //auto* collider = object->GetComponent<engine4game::CollisionComponent>();
-
-            if (!transform || !physics)
-                continue;
-
-            physicsSystem_.SynchroniseTransform(*physics, *transform, b2Vec2(transform->GetScale().x, transform->GetScale().y));
-        }
 
         if (input.IsKeyPressed(engine4::Key::K)) {
             const auto path = engine.BasePath() / "Resources" / "Saves" / "SavedScene.json";
+            auto* playerTransform = scene_.Objects()[0]->GetComponent<engine4::Transform>();
+            LOG_WARN("BEFORE SAVE: X={}, Y={}", playerTransform->Position.x, playerTransform->Position.y);
             engine4::SceneSerialiser::Save(scene_, path);
+            LOG_WARN("AFTER SAVE: X={}, Y={}", playerTransform->Position.x, playerTransform->Position.y);
             std::cout << "Saved scene to " << path << '\n';
         }
 

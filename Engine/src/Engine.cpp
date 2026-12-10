@@ -104,6 +104,8 @@ namespace engine4 {
             return false;
         }
 
+        impl_->inputSystem = std::make_unique<Input>();
+
         impl_->resources = std::make_unique<ResourceManager>(impl_->fileSystem, *impl_->renderer);
 
         return true;

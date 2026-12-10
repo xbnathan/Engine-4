@@ -1,6 +1,8 @@
 #pragma once
-#include <engine4/Engine.h>
+#include <Engine4/Engine.h>
 #include <array>
+#include <SDL3/SDL_scancode.h>
+
 namespace engine4 {
 
 	enum class Key
@@ -25,7 +27,7 @@ namespace engine4 {
 		bool IsKeyReleased(Key key) const noexcept;
 
 	private:
-		std::array<bool, 512> prevKeystate_{ };
-		std::array<bool, 512> currentKeystate_{ };
+		std::array<bool, SDL_SCANCODE_COUNT> prevKeystate_{};
+		std::array<bool, SDL_SCANCODE_COUNT> currentKeystate_{};
 	};
 }

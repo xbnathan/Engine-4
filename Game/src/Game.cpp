@@ -2,11 +2,7 @@
 
 #include <Engine4/Engine.h>
 #include <Engine4/Renderer.h>
-#include <Engine4/Texture.h>
-#include "Engine4/GameObject.h"
-#include "Engine4/Transform.h"
-#include "Engine4/PhysicsComponent.h"
-#include "Engine4/Sprite.h"
+#include <Engine4/Input.h>
 
 #include "Engine4/SceneSerialiser.h"
 
@@ -15,23 +11,9 @@
 #include <Engine4/DFS.h>
 #include <Engine4/ZFS.h>
 
-#include "../Components/PlayerController.h"
-#include "../Components/CollisionComponent.h"
-
-#include <algorithm>
-#include <cmath>
-#include <vector>
-#include <box2d/box2d.h>
-
-#include "imgui.h"
-#include "imgui_impl_sdl3.h"
-#include <imgui_impl_sdlrenderer3.h>
-
-#include <SDL3/SDL.h>
-#include <SDL3/SDL_properties.h>
 #include <iostream>
 #include <Log.h>
-#include <nlohmann/json.hpp>
+#include <imgui.h>
 
 namespace engine4game {
 
@@ -84,6 +66,8 @@ namespace engine4game {
 
     void DemoGame::FixedUpdate(engine4::Engine& engine, float seconds)
     {
+        auto& input = engine.InputSystem();
+
         input.Update();
 
         if (input.IsKeyDown(engine4::Key::Escape)) engine.Quit();
@@ -136,17 +120,6 @@ namespace engine4game {
         {
             camera.CameraFollow(*transform);
         }
-
-        if (counter < 100000000000)
-        {
-            counter++;
-            LOG_TRACE("The child objects position x is {}", transform2->GetPosition().x);
-            LOG_TRACE("The child objects position y is {}", transform2->GetPosition().y);
-            LOG_WARN("The parents objects position x is {}", transform->GetPosition().x);
-            LOG_WARN("The parents objects position y is {}", transform->GetPosition().y);
-        }
-        else if (counter > 100000000000)
-            counter = 0;
     }
 
     void DemoGame::Render(engine4::Engine& engine)

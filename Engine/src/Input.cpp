@@ -22,9 +22,12 @@ namespace engine4 {
 
     void Input::Update() noexcept
     {
-        const bool* keyboard = SDL_GetKeyboardState(nullptr);
+        int keyCount = 0;
+        const bool* keyboard = SDL_GetKeyboardState(&keyCount);
 
-        for (int i = 0; i < SDL_SCANCODE_COUNT; ++i)
+        if (!keyboard) return;
+
+        for (int i = 0; i < keyCount && i < SDL_SCANCODE_COUNT; ++i)
         {
             prevKeystate_[i] = currentKeystate_[i];
             currentKeystate_[i] = keyboard[i];
@@ -33,12 +36,16 @@ namespace engine4 {
 
     bool Input::IsKeyDown(Key key) const noexcept
     {
+        const auto scancode = ToScancode(key);
+        if (scancode < 0 || scancode >= SDL_SCANCODE_COUNT) return false;
+
         return currentKeystate_[ToScancode(key)];
     }
 
     bool Input::IsKeyPressed(Key key) const noexcept
     {
         const auto scancode = ToScancode(key);
+        if (scancode < 0 || scancode >= SDL_SCANCODE_COUNT) return false;
 
         return currentKeystate_[scancode] &&
             !prevKeystate_[scancode];
@@ -47,6 +54,7 @@ namespace engine4 {
     bool Input::IsKeyReleased(Key key) const noexcept
     {
         const auto scancode = ToScancode(key);
+        if (scancode < 0 || scancode >= SDL_SCANCODE_COUNT) return false;
 
         return !currentKeystate_[scancode] &&
             prevKeystate_[scancode];

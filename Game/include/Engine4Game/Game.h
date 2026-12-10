@@ -1,20 +1,14 @@
 #pragma once
 
-#include "engine4/GameObject.h"
-#include "engine4/Transform.h"
-#include <engine4/Engine.h>
-#include <engine4/Texture.h>
-#include <engine4/Input.h>
-#include "engine4/PhysicsSystem.h"
+#include <Engine4/Engine.h>
+#include "Engine4/PhysicsSystem.h"
 #include "Engine4/Scene.h"
 #include <Engine4/Camera.h>
 
-#include <memory> 
-#include <cstdint>
 
-#include "../Components/PlayerController.h"
+#include "Components/PlayerController.h"
 
-#include "../Systems/CollisionSystem.h"
+//#include "../Systems/CollisionSystem.h"
 
 namespace engine4game {
 
@@ -30,16 +24,14 @@ namespace engine4game {
        void Stop(engine4::Engine& engine) override;
 
    private:
-	   engine4::Input input;
 
-	   engine4game::CollisionSystem collisionSystem_;
+	   //engine4game::CollisionSystem collisionSystem_;
 	   engine4::PhysicsSystem physicsSystem_;
 	   engine4::Scene scene_;
        engine4::Camera camera;
 
        float previousTime_ = 0.0f;
        float currentTime_ = 0.0f;
-       int counter = 0;
    };
 
 }

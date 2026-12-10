@@ -45,7 +45,7 @@
         },
         {
           "type": "Sprite",
-          "texture": "zipAssets/Textures/Omori_Sprite.png",
+          "texture": "zipAssets/Textures/Basil_Sprite.webp",
           "width": 48,
           "height": 48,
           "layer": 1
@@ -77,6 +77,25 @@
           "friction": 0.3,
           "restitution": 0.0,
           "fixedRotation": false
+        }
+      ]
+    },
+    {
+      "name": "Background",
+      "components": [
+        {
+          "type": "Transform",
+          "posX": 0,
+          "posY": 0,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "type": "Sprite",
+          "texture": "zipAssets/Textures/background.gif",
+          "width": 648,
+          "height": 300,
+          "layer": 0
         }
       ]
     }

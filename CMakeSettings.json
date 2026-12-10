@@ -10,13 +10,7 @@
       "cmakeCommandArgs": "",
       "buildCommandArgs": "",
       "ctestCommandArgs": "",
-      "variables": [
-        {
-          "name": "CMAKE_INSTALL_PREFIX",
-          "value": "C:/Dev/engine4Grengine_W1/out/install/x64-debug",
-          "type": "PATH"
-        }
-      ]
+      "variables": []
     }
   ]
 }

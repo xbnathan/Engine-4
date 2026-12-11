@@ -4,6 +4,7 @@
 #include <engine4/VFS.h>
 #include "FilePathUtil.h"
 #include <utility>
+#include <filesystem>
 
 namespace engine4 {
 
@@ -18,8 +19,7 @@ namespace engine4 {
         if (const auto found = textures_.find(key); found != textures_.end())
             return found->second;
 
-        auto texture = std::shared_ptr<const Texture>(
-            renderer_.CreateTexture(files_.ReadFile(key)));
+        auto texture = std::shared_ptr<const Texture>(renderer_.CreateTexture(files_.ReadFile(key), std::filesystem::path(key).extension().string().substr(1)));
 
         return textures_.insert_or_assign(key, std::move(texture)).first->second;
     }

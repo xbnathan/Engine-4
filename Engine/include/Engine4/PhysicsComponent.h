@@ -19,6 +19,7 @@ namespace engine4
         float restitution = 0.0f;
 
         bool fixedRotation = false;
+        bool isSensor = false;
 
         b2BodyId bodyId = b2_nullBodyId;
     };

@@ -7,6 +7,9 @@
 
 
 #include "Components/PlayerController.h"
+#include "Components/HealthComponent.h"
+#include "Components/DamageComponent.h"
+#include "Components/CheckpointComponent.h"
 
 //#include "../Systems/CollisionSystem.h"
 
@@ -32,6 +35,8 @@ namespace engine4game {
 
        float previousTime_ = 0.0f;
        float currentTime_ = 0.0f;
+
+       int activeCheckpointNumber = 0;
    };
 
 }

@@ -23,6 +23,10 @@ namespace engine4
 
         void SynchroniseTransform(const PhysicsComponent& physics, engine4::Transform& transform, b2Vec2 size);
 
+        const std::vector<std::pair<PhysicsComponent*, PhysicsComponent*>>& GetContactEvents() const { return contactEvents; }
+
+        void ClearContactEvents() noexcept;
+
         b2Vec2 GetPosition(const PhysicsComponent& physics) const;
 
         b2WorldId GetWorld() const;
@@ -34,5 +38,7 @@ namespace engine4
         float accumulator = 0.0f;
 
         static constexpr float FIXED_TIME_STEP = 1.0f / 60.0f;
+
+        std::vector<std::pair<PhysicsComponent*, PhysicsComponent*>> contactEvents;
     };
 }

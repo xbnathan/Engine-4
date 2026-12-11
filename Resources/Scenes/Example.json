@@ -28,7 +28,12 @@
           "fixedRotation": true
         },
         {
-          "type": "PlayerController"
+          "type": "PlayerController",
+          "movementSpeed": 200.0
+        },
+        {
+          "type": "HealthComponent",
+          "health": 150.0
         }
       ]
     },
@@ -48,7 +53,7 @@
           "texture": "zipAssets/Textures/Basil_Sprite.webp",
           "width": 48,
           "height": 48,
-          "layer": 1
+          "layer": 2
         }
       ]
     },
@@ -68,7 +73,7 @@
           "texture": "zipAssets/Textures/floorTex.jpg",
           "width": 648,
           "height": 128,
-          "layer": 0
+          "layer": 1
         },
         {
           "type": "PhysicsComponent",
@@ -93,9 +98,124 @@
         {
           "type": "Sprite",
           "texture": "zipAssets/Textures/background.gif",
-          "width": 648,
-          "height": 300,
+          "width": 2000,
+          "height": 600,
           "layer": 0
+        }
+      ]
+    },
+    {
+      "name": "Damage Block",
+      "components": [
+        {
+          "type": "Transform",
+          "posX": 250,
+          "posY": 250,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "type": "Sprite",
+          "texture": "zipAssets/Textures/DamageTex.bmp",
+          "width": 50,
+          "height": 50,
+          "layer": 0
+        },
+        {
+          "type": "PhysicsComponent",
+          "bodyType": "static",
+          "density": 1.0,
+          "friction": 0.3,
+          "restitution": 0.0,
+          "fixedRotation": false
+        },
+        {
+          "type": "DamageComponent",
+          "damage": 50.0
+        }
+      ]
+    },
+    {
+      "name": "Platform",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "posX": 700,
+          "posY": 150,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "type": "Sprite",
+          "texture": "zipAssets/Textures/floorTex.jpg",
+          "width": 300,
+          "height": 64,
+          "layer": 1
+        },
+        {
+          "type": "PhysicsComponent",
+          "bodyType": "static",
+          "density": 1.0,
+          "friction": 0.3,
+          "restitution": 0.0,
+          "fixedRotation": false
+        }
+      ]
+    },
+    {
+      "name": "Floor2",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "posX": 1300,
+          "posY": 250,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "type": "Sprite",
+          "texture": "zipAssets/Textures/floorTex.jpg",
+          "width": 400,
+          "height": 128,
+          "layer": 1
+        },
+        {
+          "type": "PhysicsComponent",
+          "bodyType": "static",
+          "density": 1.0,
+          "friction": 0.3,
+          "restitution": 0.0,
+          "fixedRotation": false
+        }
+      ]
+    },
+    {
+      "name": "Checkpoint Block",
+      "components": [
+        {
+          "type": "Transform",
+          "posX": 1500,
+          "posY": 200,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "type": "Sprite",
+          "texture": "zipAssets/Textures/CheckpointTex.tga",
+          "width": 50,
+          "height": 50,
+          "layer": 0
+        },
+        {
+          "type": "PhysicsComponent",
+          "bodyType": "static",
+          "isSensor": true
+        },
+        {
+          "type": "CheckpointComponent",
+          "checkpointNumber": 1
         }
       ]
     }

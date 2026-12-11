@@ -22,11 +22,45 @@ namespace engine4
 
     void PhysicsSystem::Update(float deltaTime)
     {
+        contactEvents.clear();
+
         accumulator += deltaTime;
 
         while (accumulator >= FIXED_TIME_STEP)
         {
             b2World_Step(worldId, FIXED_TIME_STEP, 4);
+
+            b2ContactEvents events = b2World_GetContactEvents(worldId);
+
+            for (int i = 0; i < events.beginCount; i++)
+            {
+                auto& event = events.beginEvents[i];
+
+                b2BodyId bodyA = b2Shape_GetBody(event.shapeIdA);
+                b2BodyId bodyB = b2Shape_GetBody(event.shapeIdB);
+
+                auto* physicsA = static_cast<PhysicsComponent*>(b2Body_GetUserData(bodyA));
+                auto* physicsB = static_cast<PhysicsComponent*>(b2Body_GetUserData(bodyB));
+
+                if (physicsA && physicsB)
+                    contactEvents.push_back({ physicsA, physicsB });
+            }
+
+            b2SensorEvents sensorEvents = b2World_GetSensorEvents(worldId);
+
+            for (int i = 0; i < sensorEvents.beginCount; i++)
+            {
+                auto& event = sensorEvents.beginEvents[i];
+
+                b2BodyId bodyA = b2Shape_GetBody(event.sensorShapeId);
+                b2BodyId bodyB = b2Shape_GetBody(event.visitorShapeId);
+
+                auto* physicsA = static_cast<PhysicsComponent*>(b2Body_GetUserData(bodyA));
+                auto* physicsB = static_cast<PhysicsComponent*>(b2Body_GetUserData(bodyB));
+
+                if (physicsA && physicsB)
+                    contactEvents.push_back({ physicsA, physicsB });
+            }
 
             accumulator -= FIXED_TIME_STEP;
         }
@@ -43,6 +77,7 @@ namespace engine4
 
         bodyDef.position = {position.x + size.x * 0.5f, position.y + size.y * 0.5f};
 
+        bodyDef.userData = &physics;
         physics.bodyId = b2CreateBody(worldId, &bodyDef);
 
         b2Polygon box = b2MakeBox(size.x * 0.5f, size.y * 0.5f);
@@ -52,6 +87,9 @@ namespace engine4
         shapeDef.density = physics.density;
         shapeDef.material.friction = physics.friction;
         shapeDef.material.restitution = physics.restitution;
+        shapeDef.enableContactEvents = true;
+        shapeDef.isSensor = physics.isSensor;
+        shapeDef.enableSensorEvents = true;
 
         b2CreatePolygonShape(physics.bodyId, &shapeDef, &box);
     }
@@ -77,6 +115,11 @@ namespace engine4
         b2Vec2 position = b2Body_GetPosition(physics.bodyId);
 
         transform.SetPosition({position.x - size.x * 0.5f, position.y - size.y * 0.5f});
+    }
+
+    void PhysicsSystem::ClearContactEvents() noexcept
+    {
+        contactEvents.clear();
     }
 
     b2Vec2 PhysicsSystem::GetPosition(const PhysicsComponent& physics) const

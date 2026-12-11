@@ -89,9 +89,9 @@ namespace engine4 {
         impl_->renderQueue.push_back(std::move(command));
     }
 
-    std::unique_ptr<Texture> Renderer::CreateTexture(const std::vector<std::byte>& bytes)
+    std::unique_ptr<Texture> Renderer::CreateTexture(const std::vector<std::byte>& bytes, const std::string& extension)
     {
-        // IMG_LoadTexture takes a real filename. 
+        // IMG_LoadTexture takes a real filename.
         // A ZIP entry isn't a file on disk, so we let SDL_image read the bytes already supplied by the VFS.
         if (bytes.empty())
             throw std::runtime_error("Texture data is empty");
@@ -99,7 +99,7 @@ namespace engine4 {
         if (!stream)
             throw std::runtime_error("Cannot create texture stream: " + std::string(SDL_GetError()));
 
-        SDL_Texture* texture = IMG_LoadTexture_IO(impl_->renderer.get(), stream, true);
+        SDL_Texture* texture = IMG_LoadTextureTyped_IO(impl_->renderer.get(), stream, true, extension.c_str());
 
         if (!texture)
         {

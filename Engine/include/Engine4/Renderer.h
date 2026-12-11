@@ -50,7 +50,7 @@ namespace engine4 {
 		void DrawSpriteImmediate(const Texture& tex, Rect rect, Color tint);
 		void DrawSpriteImmediate(const Texture& tex, Rect rect, float roatation, Vector2 scale, Color tint); //Draw a sprite immediately to the screen, without sorting or batching
 
-		std::unique_ptr<Texture> CreateTexture(const std::vector<std::byte>& bytes);
+		std::unique_ptr<Texture> CreateTexture(const std::vector<std::byte>& bytes, const std::string& extension);
 
 		void SetCamera(Camera* camera);
 		void ResetCamera();

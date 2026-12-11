@@ -67,6 +67,7 @@ namespace engine4 {
                     physics->friction = entry.value("friction", 0.3f);
                     physics->restitution = entry.value("restitution", 0.0f);
                     physics->fixedRotation = entry.value("fixedRotation", false);
+                    physics->isSensor = entry.value("isSensor", false);
                 }
                 else if (type == "Sprite") {
                     Sprite* sprite = object.AddComponent<Sprite>();
@@ -118,7 +119,7 @@ namespace engine4 {
                 }
             }
 
-            LOG_ENGINE_INFO("Preparing to save {}", object->GetName());
+            //LOG_ENGINE_INFO("Preparing to save {}", object->GetName());
 
             for (const auto& component : object->GetComponents()) {
                 if (const auto* transform = dynamic_cast<const Transform*>(component.get()))
@@ -129,9 +130,9 @@ namespace engine4 {
                         {"scaleX", transform->Scale.x}, {"scaleY", transform->Scale.y}
                     });
 
-                    LOG_ENGINE_INFO("Object is {}", object->GetName());
-                    LOG_ENGINE_INFO("Its position x is {}", transform->Position.x);
-                    LOG_ENGINE_INFO("Its position y is {}", transform->Position.y);
+                    //LOG_ENGINE_INFO("Object is {}", object->GetName());
+                    //LOG_ENGINE_INFO("Its position x is {}", transform->Position.x);
+                    //LOG_ENGINE_INFO("Its position y is {}", transform->Position.y);
                 }
                 else if (const auto* physics = dynamic_cast<const PhysicsComponent*>(component.get()))
                 {
@@ -141,7 +142,8 @@ namespace engine4 {
                         {"density", physics->density},
                         {"friction", physics->friction},
                         {"restitution", physics->restitution},
-                        {"fixedRotation", physics->fixedRotation}
+                        {"fixedRotation", physics->fixedRotation},
+                        {"isSensor", physics->isSensor }
                     });
                 }
                 else if (const auto* sprite = dynamic_cast<const Sprite*>(component.get()))

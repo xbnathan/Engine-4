@@ -2,6 +2,7 @@
 
 namespace engine4 {
 
+    // provides an interface for graphics textures
     class Texture
     {
     public:

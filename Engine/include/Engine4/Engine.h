@@ -1,7 +1,5 @@
 ﻿#pragma once
 
-#include <cstdint>
-#include <memory>
 #include <filesystem>
 
 #if defined(_WIN32) && defined(ENGINE_BUILD_DLL)
@@ -12,13 +10,14 @@
 #  define ENGINE_API
 #endif
 
-namespace engine4 {
-
+namespace engine4 
+{
     class Renderer;
     class ENGINE_API Engine;
     class Input;
     class VFS;
     class ResourceManager;
+    class AudioSystem;
     
     // Application is what the end developer builds to use your engine.
     // Its lifetime is managed by the engine. The end developer respondes to the calls to Start, Render, etc
@@ -32,7 +31,8 @@ namespace engine4 {
     };
 
     // Owns SDL's video lifetime, window, and renderer. PImpl keeps SDL types private.
-    class ENGINE_API Engine final {
+    class ENGINE_API Engine final 
+    {
     public:
         Engine();
         ~Engine();
@@ -48,8 +48,14 @@ namespace engine4 {
         [[nodiscard]] VFS& FileSystem() noexcept;
         [[nodiscard]] ResourceManager& Resources() noexcept;
         [[nodiscard]] const std::filesystem::path& BasePath() const noexcept;
+        [[nodiscard]] engine4::AudioSystem& Audio() noexcept;
 
-        bool    Initialise(const char* title, int width = 640, int height = 480);
+        void SetWindowSize(int width, int height);
+        void SetFullscreen(bool fullscreen);
+        void ToggleFullscreen();
+        bool IsFullscreen() const noexcept;
+
+        bool    Initialise(const char* title, int width = 1280, int height = 720);
         int     Run(Application& application);
         void    Quit() noexcept;
 

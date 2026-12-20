@@ -2,25 +2,31 @@
 
 #include <vector>
 #include <memory>
-#include <string>
-#include <cstdint>
-#include <utility>
 #include "Component.h"
 
-namespace engine4 {
-
+namespace engine4 
+{
+    // represents an object in game world and manages its components and hierarchy
     class GameObject
     {
     private:
+        // owns the components attached to this game object
         std::vector<std::unique_ptr<Component>> Components;
+
+        // stores components waiting to be removed after update
         std::vector<Component*> PendingComponentRemove;
+
         bool started = false;
         bool updating = false;
+
         std::uint64_t Id;
         std::string Name;
+
+        // stores parent and child relationships between game objects
         GameObject* parent_ = nullptr;
         std::vector<GameObject*> children_;
 
+        // checks whether a component is waiting for removal
         bool IsPendingRemoval(Component* component) const
         {
             for (Component* pending : PendingComponentRemove)
@@ -34,6 +40,7 @@ namespace engine4 {
 
         void HandleRemovals()
         {
+            // remove components marked for removal during update
             for (Component* component : PendingComponentRemove)
             {
                 for (auto i = Components.begin(); i != Components.end(); ++i)
@@ -61,18 +68,21 @@ namespace engine4 {
         std::uint64_t GetId() const noexcept { return Id; }
         const std::string& GetName() const noexcept { return Name; }
         const std::vector<std::unique_ptr<Component>>& GetComponents() const noexcept { return Components; }
+
         GameObject* Parent() const noexcept { return parent_; }
         const std::vector<GameObject*>& Children() const noexcept { return children_; }
 
         template<class T>
         T* AddComponent()
         {
+            // create and attach new component to this game object
             auto component = std::make_unique<T>(*this);
             T* ptr = component.get();
 
             ptr->SetGameObject(this);
             Components.push_back(std::move(component));
 
+            // start component immediately if game object has already started
             if (started)
                 ptr->Start();
 
@@ -82,6 +92,7 @@ namespace engine4 {
         template<class T>
         T* GetComponent() const noexcept
         {
+            // find first component matching requested type
             for (const auto& component : Components)
             {
                 T* getComponent = dynamic_cast<T*>(component.get());
@@ -101,6 +112,7 @@ namespace engine4 {
             if (!component)
                 return false;
 
+            // defer removal while components are being updated to avoid invalidating iteration
             if (updating)
             {
                 if (!IsPendingRemoval(component))
@@ -129,12 +141,14 @@ namespace engine4 {
             started = true;
             updating = true;
 
+            // start all attached components and child game objects
             for (const auto& component : Components)
             {
                 if (!IsPendingRemoval(component.get()))
                     component->Start();
             }
-            for (auto* child : children_) {
+            for (auto* child : children_) 
+            {
                 child->Start();
             }
 
@@ -146,6 +160,7 @@ namespace engine4 {
         {
             updating = true;
 
+            // update components that aren't waiting for removal
             for (const auto& component : Components)
             {
                 if (!IsPendingRemoval(component.get()))
@@ -156,18 +171,23 @@ namespace engine4 {
             HandleRemovals();
         }
 
-        void FixedUpdate(float fixedDeltaTime)
+        void FixedUpdate(Engine& engine, float fixedDeltaTime)
         {
             updating = true;
 
+            // run fixed updates on attached components
             for (const auto& component : Components)
             {
                 if (!IsPendingRemoval(component.get()))
-                    component->FixedUpdate(fixedDeltaTime);
+                    component->FixedUpdate(engine, fixedDeltaTime);
             }
-            for (auto* child : children_) {
-                child->FixedUpdate(fixedDeltaTime);
+
+            // propagate fixed updates to child game objects
+            for (auto* child : children_) 
+            {
+                child->FixedUpdate(engine, fixedDeltaTime);
             }
+
             updating = false;
             HandleRemovals();
         }
@@ -176,14 +196,19 @@ namespace engine4 {
         {
             updating = true;
 
+            // render attached components
             for (const auto& component : Components)
             {
                 if (!IsPendingRemoval(component.get()))
                     component->Render(engine);
             }
-            for (auto* child : children_) {
+
+            // render child game objects
+            for (auto* child : children_) 
+            {
                 child->Render(engine);
             }
+
             updating = false;
             HandleRemovals();
         }
@@ -193,19 +218,26 @@ namespace engine4 {
             if (parent == parent_)
                 return;
 
-            //We need to make sure that one of the ancestors of this object is not the new parent, otherwise we would create a cyclical hierarcy.
-            for (auto* ancestor = parent; ancestor != nullptr; ancestor = ancestor->parent_) {
+            //We need to make sure that one of the ancestors of this object is not the new parent, otherwise we would create a cyclical hierarchy.
+            for (auto* ancestor = parent; ancestor != nullptr; ancestor = ancestor->parent_) 
+            {
                 if (ancestor == this)
                     return;
             }
-            if (parent_) {
+
+            // remove this object from previous parent's children
+            if (parent_) 
+            {
                 std::erase(parent_->children_, this);
             }
+
             parent_ = parent;
-            if (parent_) {
+
+            // add this object to new parent's children
+            if (parent_) 
+            {
                 parent_->children_.push_back(this);
             }
         }
     };
-
 }

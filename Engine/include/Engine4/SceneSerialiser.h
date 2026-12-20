@@ -3,23 +3,23 @@
 #include <Engine4/Scene.h>
 #include <nlohmann/json.hpp>
 
-#include <filesystem>
-#include <string>
-#include <functional>
-
 namespace engine4 {
-    // The JSON format belongs to the game. The engine scene does not depend on JSON.
     class SceneSerialiser final {
     public:
-
-		// Creates a variable function that loads in custom components from the JSON file
+        // function types used to load and save custom components through JSON
         using ComponentLoader = std::function<void(GameObject&, const nlohmann::json&)>;
-        // Same as loader but for saving components
         using ComponentSerialiser = std::function<nlohmann::json(const GameObject&)>;
+
+        // registers custom component's JSON loading and saving functions
         static void RegisterComponent(const std::string& type, ComponentLoader loader, ComponentSerialiser serialiser);
 
+        // reconstructs scene and components from JSON data
         static engine4::Scene FromJson(const std::string& text);
+
+        // converts scene and components into JSON data
         static std::string ToJson(const engine4::Scene& scene);
+
+        // serialises scene and writes the resulting JSON to file
         static void Save(const engine4::Scene& scene, const std::filesystem::path& path);
     };
 }

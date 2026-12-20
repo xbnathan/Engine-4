@@ -4,13 +4,12 @@
 #include <Engine4/Engine.h>
 
 #include <map>
-#include <memory>
-#include <string>
-#include <vector>
 
-namespace engine4 {
-
-    class ENGINE_API VFS final {
+namespace engine4 
+{
+    // manages mounted filesystems and provides access to virtual files
+    class ENGINE_API VFS final 
+    {
     public:
         VFS() = default;
 
@@ -20,7 +19,10 @@ namespace engine4 {
         VFS(VFS&&) noexcept = default;
         VFS& operator=(VFS&&) noexcept = default;
 
+        // adds filesystem under specified mount name
         void Mount(const std::string& name, std::unique_ptr<FileSystem> fileSystem);
+
+        // removes mounted filesystem
         bool Unmount(const std::string& name);
 
         void CreateDirectory(const std::string& path);
@@ -33,8 +35,10 @@ namespace engine4 {
     private:
         using MountTable = std::map<std::string, std::unique_ptr<FileSystem>>;
 
+        // finds filesystem responsible for virtual path
         const FileSystem* Resolve(const std::string& path, std::string& relativePath) const;
 
+        // stores mounted filesystems using mount names
         MountTable mounts_;
     };
 

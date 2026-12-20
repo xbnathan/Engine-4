@@ -1,4 +1,5 @@
 #pragma once
+#include <Engine4/AudioSystem.h>
 
 namespace engine4game {
 
@@ -28,8 +29,11 @@ namespace engine4game {
                 physics = gameObject->GetComponent<engine4::PhysicsComponent>();
         }
 
-        void FixedUpdate(float deltaTime) override
+        void FixedUpdate(engine4::Engine& engine, float deltaTime) override
         {
+            if (!physics)
+                physics = Owner().GetComponent<engine4::PhysicsComponent>();
+
             if (!physics || !b2Body_IsValid(physics->bodyId))
                 return;
 
@@ -54,6 +58,7 @@ namespace engine4game {
             if (moveUp && !wasJumpPressed)
             {
                 velocity.y = -jumpForce;
+                engine.Audio().PlaySound("audio/jump.wav", 0.4f);
             }
 
             wasJumpPressed = moveUp;

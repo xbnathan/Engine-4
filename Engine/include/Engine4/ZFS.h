@@ -1,39 +1,36 @@
 #pragma once
 
-#include <engine4/FileSystem.h>
-#include <engine4/Engine.h>
+#include <Engine4/FileSystem.h>
+#include <Engine4/Engine.h>
 
-#include <filesystem>
-#include <memory>
-#include <string>
+namespace engine4 
+{
+    // provides read only access to files stored ZIP archives
+    class ENGINE_API ZFS final : public FileSystem 
+    {
+    public:
+        explicit ZFS(const std::filesystem::path& archive, const std::string& root = "");
 
-namespace engine4 {
+        ~ZFS() override;
 
-   class ENGINE_API ZFS final : public FileSystem {
-   public:
-       explicit ZFS(
-           const std::filesystem::path& archive,
-           const std::string& root = "");
+        ZFS(const ZFS&) = delete;
+        ZFS& operator=(const ZFS&) = delete;
 
-       ~ZFS() override;
+        void CreateDirectory(const std::string& path) override;
 
-       ZFS(const ZFS&) = delete;
-       ZFS& operator=(const ZFS&) = delete;
+        bool Exists(const std::string& path) const override;
+        std::vector<std::byte> ReadFile(const std::string& path) const override;
+        void WriteFile(const std::string& path, const std::vector<std::byte>& data) override;
 
-       void CreateDirectory(const std::string& path) override;
+    private:
+        struct Impl;
 
-       bool Exists(const std::string& path) const override;
-       std::vector<std::byte> ReadFile(const std::string& path) const override;
+        // resolves virtual path relative to archive root
+        std::string ResolvePath(const std::string& path) const;
 
-       void WriteFile(const std::string& path, const std::vector<std::byte>& data) override;
-
-   private:
-       struct Impl;
-
-       std::string ResolvePath(const std::string& path) const;
-
-       std::unique_ptr<Impl> impl_;
-       std::string root_;
-   };
+        // stores ZIP implementation and optional archive root
+        std::unique_ptr<Impl> impl_;
+        std::string root_;
+    };
 
 }

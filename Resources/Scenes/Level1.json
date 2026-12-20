@@ -1,0 +1,290 @@
+{
+  "name": "Engine4 Example",
+  "objects": [
+    {
+      "name": "Player",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "posX": 10,
+          "posY": 15,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "type": "Sprite",
+          "texture": "zipAssets/Textures/Omori_Sprite.png",
+          "width": 48,
+          "height": 48,
+          "layer": 2
+        },
+        {
+          "type": "PhysicsComponent",
+          "bodyType": "dynamic",
+          "density": 1.0,
+          "friction": 0.3,
+          "restitution": 0.0,
+          "fixedRotation": true
+        },
+        {
+          "type": "PlayerController",
+          "movementSpeed": 200.0
+        },
+        {
+          "type": "HealthComponent",
+          "health": 150.0
+        }
+      ]
+    },
+    {
+      "name": "Child",
+      "parent": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "posX": 30,
+          "posY": 15,
+          "scaleX": 0.7,
+          "scaleY": 0.7
+        },
+        {
+          "type": "Sprite",
+          "texture": "zipAssets/Textures/Basil_Sprite.webp",
+          "width": 48,
+          "height": 48,
+          "layer": 2
+        }
+      ]
+    },
+    {
+      "name": "Floor",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "posX": 0,
+          "posY": 300,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "type": "Sprite",
+          "texture": "zipAssets/Textures/floorTex.jpg",
+          "width": 648,
+          "height": 128,
+          "layer": 1
+        },
+        {
+          "type": "PhysicsComponent",
+          "bodyType": "static",
+          "density": 1.0,
+          "friction": 0.3,
+          "restitution": 0.0,
+          "fixedRotation": false
+        }
+      ]
+    },
+    {
+      "name": "Background",
+      "components": [
+        {
+          "type": "Transform",
+          "posX": 0,
+          "posY": -100,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "type": "Sprite",
+          "texture": "zipAssets/Textures/background.gif",
+          "width": 2500,
+          "height": 750,
+          "layer": 0
+        }
+      ]
+    },
+    {
+      "name": "Damage Block",
+      "components": [
+        {
+          "type": "Transform",
+          "posX": 250,
+          "posY": 250,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "type": "Sprite",
+          "texture": "zipAssets/Textures/DamageTex.bmp",
+          "width": 50,
+          "height": 50,
+          "layer": 0
+        },
+        {
+          "type": "PhysicsComponent",
+          "bodyType": "static",
+          "density": 1.0,
+          "friction": 0.3,
+          "restitution": 0.0,
+          "fixedRotation": false
+        },
+        {
+          "type": "DamageComponent",
+          "damage": 50.0
+        }
+      ]
+    },
+    {
+      "name": "Platform",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "posX": 700,
+          "posY": 150,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "type": "Sprite",
+          "texture": "zipAssets/Textures/floorTex.jpg",
+          "width": 300,
+          "height": 64,
+          "layer": 1
+        },
+        {
+          "type": "PhysicsComponent",
+          "bodyType": "static",
+          "density": 1.0,
+          "friction": 0.3,
+          "restitution": 0.0,
+          "fixedRotation": false
+        }
+      ]
+    },
+    {
+      "name": "Floor2",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "posX": 1300,
+          "posY": 250,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "type": "Sprite",
+          "texture": "zipAssets/Textures/floorTex.jpg",
+          "width": 400,
+          "height": 128,
+          "layer": 1
+        },
+        {
+          "type": "PhysicsComponent",
+          "bodyType": "static",
+          "density": 1.0,
+          "friction": 0.3,
+          "restitution": 0.0,
+          "fixedRotation": false
+        }
+      ]
+    },
+    {
+      "name": "Checkpoint Block",
+      "components": [
+        {
+          "type": "Transform",
+          "posX": 1500,
+          "posY": 200,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "type": "Sprite",
+          "texture": "zipAssets/Textures/CheckpointTex.tga",
+          "width": 50,
+          "height": 50,
+          "layer": 0
+        },
+        {
+          "type": "PhysicsComponent",
+          "bodyType": "static",
+          "isSensor": true
+        },
+        {
+          "type": "CheckpointComponent",
+          "checkpointNumber": 1
+        }
+      ]
+    },
+    {
+      "name": "Platform2",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "posX": 1800,
+          "posY": 150,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "type": "Sprite",
+          "texture": "zipAssets/Textures/floorTex.jpg",
+          "width": 300,
+          "height": 64,
+          "layer": 1
+        },
+        {
+          "type": "PhysicsComponent",
+          "bodyType": "static",
+          "density": 1.0,
+          "friction": 0.3,
+          "restitution": 0.0,
+          "fixedRotation": false
+        }
+      ]
+    },
+    {
+      "name": "Enemy",
+      "components": [
+        {
+          "type": "Transform",
+          "posX": 1950,
+          "posY": 100,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        {
+          "type": "Sprite",
+          "texture": "zipAssets/Textures/EnemyTex.tif",
+          "width": 50,
+          "height": 70,
+          "layer": 0
+        },
+        {
+          "type": "PhysicsComponent",
+          "bodyType": "dynamic",
+          "density": 1.0,
+          "friction": 0.3,
+          "restitution": 0.0,
+          "fixedRotation": false
+        },
+        {
+          "type": "HealthComponent",
+          "health": 50.0
+        },
+        {
+          "type": "DamageComponent",
+          "damage": 30.0
+        },
+        {
+          "type": "EnemyComponent",
+          "enemyID":  1
+        }
+      ]
+    }
+  ]
+}

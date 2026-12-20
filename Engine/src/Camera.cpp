@@ -15,14 +15,17 @@ namespace engine4
 
     void Camera::SetZoom(float zoom)
     {
+        // only accept positive zoom values
         if (zoom > 0.0f)
             zoom_ = zoom;
     }
 
     void Camera::CameraFollow(const Transform& target)
     {
+        // start with target's position
         position_ = target.GetPosition();
 
+        // offset camera to centre of target
         position_.x += target.GetScale().x * 0.5f;
         position_.y += target.GetScale().y * 0.5f;
     }

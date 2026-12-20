@@ -69,6 +69,41 @@ namespace engine4game {
                 };
             }
         );
+
+        engine4::SceneSerialiser::RegisterComponent("EnemyComponent",
+            [](engine4::GameObject& object, const nlohmann::json& data)
+            {
+                auto* enemy = object.AddComponent<EnemyComponent>();
+                enemy->SetEnemyID(data.value("enemyID", 1));
+            },
+            [](const engine4::GameObject& object)
+            {
+                auto* enemy = object.GetComponent<EnemyComponent>();
+                return nlohmann::json{
+                    {"enemyID", enemy->GetEnemyID()}
+                };
+            }
+        );
+
+        engine4::SceneSerialiser::RegisterComponent("ProjectileComponent",
+            [](engine4::GameObject& object, const nlohmann::json& data)
+            {
+                auto* projectile = object.AddComponent<engine4game::ProjectileComponent>();
+                engine4::Vector2 position{ data.value("startX", 0.0f), data.value("startY", 0.0f) };
+                projectile->Initialise(position, nullptr, data.value("maxDistance", 100.0f));
+            },
+            [](const engine4::GameObject& object)
+            {
+                auto* projectile = object.GetComponent<engine4game::ProjectileComponent>();
+                auto position = projectile->GetStartPosition();
+
+                return nlohmann::json{
+                    {"startX", position.x},
+                    {"startY", position.y},
+                    {"maxDistance", projectile->GetMaxDistance()}
+                };
+            }
+        );
     }
 
 }

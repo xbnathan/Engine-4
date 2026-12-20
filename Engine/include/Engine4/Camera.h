@@ -4,7 +4,7 @@
 
 namespace engine4
 {
-
+    // controls camera position and zoom
     class Camera
     {
     private:
@@ -19,6 +19,7 @@ namespace engine4
 
         void SetZoom(float zoom);
 
+        // positions camera at centre of target
         void CameraFollow(const Transform& target);
 
         const engine4::Vector2& GetPosition() const;

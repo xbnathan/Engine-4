@@ -1,14 +1,15 @@
 #pragma once
 
-#include <engine4/FileSystem.h>
-#include <engine4/Engine.h>
+#include <Engine4/FileSystem.h>
+#include <Engine4/Engine.h>
 
-#include <filesystem>
-
-namespace engine4 {
-
-    class ENGINE_API DFS final : public FileSystem {
+namespace engine4 
+{
+    // provides file access through native filesystem
+    class ENGINE_API DFS final : public FileSystem 
+    {
     public:
+        // sets root directory for file operations
         explicit DFS(std::filesystem::path root);
 
         bool Exists(const std::string& path) const override;
@@ -18,9 +19,10 @@ namespace engine4 {
 
 
     private:
+        // converts virtual path into physical filesystem path
         std::filesystem::path ResolvePath(const std::string& path) const;
 
+        // root directory used for all file operations
         std::filesystem::path root_;
     };
-
 }

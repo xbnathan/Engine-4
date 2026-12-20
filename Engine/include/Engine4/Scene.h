@@ -1,14 +1,14 @@
 #pragma once
-#include <engine4/GameObject.h>
-#include <engine4/PhysicsSystem.h>
-#include <memory>
-#include <string>
-#include <vector>
 
-namespace engine4 {
+#include <Engine4/PhysicsSystem.h>
+
+namespace engine4 
+{
     class Engine;
 
-    class Scene final {
+    // manages game objects and their lifecycle within scenes
+    class Scene final 
+    {
     public:
         Scene(std::string name = "Untitled");
         Scene(Scene&&) = default;
@@ -16,6 +16,7 @@ namespace engine4 {
         Scene(const Scene&) = delete;
         Scene& operator=(const Scene&) = delete;
 
+        // searches all game objects for requested component type
         template<class T>
         T* GetComponent() const noexcept
         {
@@ -29,9 +30,17 @@ namespace engine4 {
         }
 
         const std::string& Name() const noexcept { return name_; }
+
         GameObject& CreateObject(std::string name);
+        bool DestroyObject(GameObject& object);
+        bool IsPendingRemoval(GameObject& object) const;
+
+        // removes queued objects and cleans up physics bodies
+        void ProcessPendingObjectRemovals(PhysicsSystem& physicsSystem);
+
         const std::vector<std::unique_ptr<GameObject>>& Objects() const noexcept { return objects_; }
 
+        // manage physics body creation and destruction for scene objects
         void InitialisePhysics(PhysicsSystem& physicsSystem);
         void UpdatePhysics(PhysicsSystem& physicsSystem, float dt);
         void ShutdownPhysics(PhysicsSystem& physicsSystem);
@@ -42,7 +51,12 @@ namespace engine4 {
 
     private:
         std::string name_;
+
         std::uint64_t nextId_ = 1; // IDs are unique within this scene, including after loading.
+
         std::vector<std::unique_ptr<GameObject>> objects_;
+
+        // stores objects waiting to be removed
+        std::vector<GameObject*> PendingObjectRemove;
     };
 }

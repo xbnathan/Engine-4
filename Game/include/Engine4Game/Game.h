@@ -4,14 +4,15 @@
 #include "Engine4/PhysicsSystem.h"
 #include "Engine4/Scene.h"
 #include <Engine4/Camera.h>
-
+#include <Engine4/SpriteComponent.h>
 
 #include "Components/PlayerController.h"
 #include "Components/HealthComponent.h"
 #include "Components/DamageComponent.h"
 #include "Components/CheckpointComponent.h"
+#include "Components/EnemyComponent.h"
+#include "Components/ProjectileComponent.h"
 
-//#include "../Systems/CollisionSystem.h"
 
 namespace engine4game {
 
@@ -22,6 +23,7 @@ namespace engine4game {
 
        bool Start(engine4::Engine& engine) override;
        void FixedUpdate(engine4::Engine& engine, float seconds) override;
+       void HandleInput(engine4::Engine& engine);
        void Render(engine4::Engine& engine) override;
 	   void RenderImGui(engine4::Engine& engine);
        void Stop(engine4::Engine& engine) override;
@@ -36,7 +38,9 @@ namespace engine4game {
        float previousTime_ = 0.0f;
        float currentTime_ = 0.0f;
 
+       std::string currentLevel = "scenes/Level1.json";
        int activeCheckpointNumber = 0;
+       int nextEnemyID = 1;
    };
 
 }

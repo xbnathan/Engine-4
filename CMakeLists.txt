@@ -191,15 +191,11 @@ add_library(Log SHARED Log/src/Log.cpp)
 
 # create game and editor .exes
 add_executable(Engine4Game GameApp/src/Engine4Game.cpp)
-add_executable(Engine4Editor EditorApp/src/Engine4Editor.cpp)
 
 # configures Windows executables to use standard console entry point
 if(WIN32)
     set_target_properties(Engine4Game PROPERTIES WIN32_EXECUTABLE TRUE)
     target_link_options(Engine4Game PRIVATE "/ENTRY:mainCRTStartup")
-
-    set_target_properties(Engine4Editor PROPERTIES WIN32_EXECUTABLE TRUE)
-    target_link_options(Engine4Editor PRIVATE "/ENTRY:mainCRTStartup")
 endif()
 
 # configures public include directories for engine
@@ -242,10 +238,9 @@ target_link_libraries(Game PRIVATE nlohmann_json::nlohmann_json)
 
 target_link_libraries(Engine PUBLIC Log)
 
-# link game and editor executables to game library
+# link game executables to game library
 target_link_libraries(Engine4Game PRIVATE Game)
 
-target_link_libraries(Engine4Editor PRIVATE Game)
 
 # link private engine dependencies
 target_link_libraries(Engine PRIVATE
@@ -266,7 +261,7 @@ target_compile_definitions(Engine PRIVATE ENGINE_BUILD_DLL )
 target_compile_definitions(Log PRIVATE LOG_BUILD_DLL)
 
 # copy resources and runtime dependencies beside each executable
-foreach(app_target IN ITEMS Engine4Game Engine4Editor)
+foreach(app_target IN ITEMS Engine4Game)
     add_custom_target(${app_target}Resources
         COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${app_target}>"
         COMMAND ${CMAKE_COMMAND} -E copy_directory

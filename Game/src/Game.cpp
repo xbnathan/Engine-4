@@ -511,6 +511,24 @@ namespace engine4game
             }
         }
 
+        if (currentLevel == "scenes/Level1.json")
+        {
+            auto& platform = scene_.Objects()[5];
+            auto platformTransform = platform.get()->GetComponent<engine4::Transform>();
+            auto platformPhysics = platform.get()->GetComponent<engine4::PhysicsComponent>();
+
+            b2Pos position = { platformTransform->GetPosition().x, platformTransform->GetPosition().y };
+            float pos[2] = { position.x, position.y };
+
+                if (ImGui::SliderFloat2("Platform Position", pos, 0.f, 1000.f))
+                {
+                    platformTransform->SetPosition(engine4::Vector2(pos[0], pos[1]));
+                    platformPhysics->SetPosition(b2Vec2(pos[0], pos[1]));;
+                    b2Body_SetTransform(platformPhysics->bodyId, b2Pos(pos[0], pos[1]), b2MakeRot(0));
+                    physicsSystem_.SynchroniseTransform(*platformPhysics, *platformTransform, b2Vec2(150, 32));
+                }
+        }
+
         if (ImGui::Button("Clear Projectiles"))
         {
             DestroyLoadedProjectiles(scene_);

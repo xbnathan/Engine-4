@@ -34,6 +34,8 @@ namespace engine4
 
         b2Vec2 GetPosition(const PhysicsComponent& physics) const;
 
+        void SetPosition(const Transform* transform, engine4::Vector2 position, b2Vec2 size);
+
         b2WorldId GetWorld() const;
 
         void SetVelocity(const PhysicsComponent& physics, b2Vec2 velocity);

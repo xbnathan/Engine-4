@@ -14,7 +14,7 @@ set(ENGINE4_RESOURCE_ZIP "${CMAKE_CURRENT_BINARY_DIR}/Resources.zip")
 add_custom_command(OUTPUT "${ENGINE4_RESOURCE_ZIP}"
     COMMAND ${CMAKE_COMMAND} -E tar cf "${ENGINE4_RESOURCE_ZIP}" --format=zip -- Resources
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-    DEPENDS ${engine4_RESOURCE_FILES}
+    DEPENDS ${ENGINE4_RESOURCE_FILES}
     VERBATIM
 )
 add_custom_target(Engine4Resources DEPENDS "${ENGINE4_RESOURCE_ZIP}")
@@ -50,7 +50,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(spdlog)
 
 # NASM
-# set path to vendored NASM installation
+# set path to vendored NASM .exe
 set(ENGINE4_NASM_PATH "${CMAKE_CURRENT_SOURCE_DIR}/Vendor/NASM")
 
 set(ENGINE4_NASM_EXECUTABLE "${ENGINE4_NASM_PATH}/nasm.exe")

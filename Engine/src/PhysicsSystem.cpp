@@ -154,6 +154,12 @@ namespace engine4
         return b2Body_GetPosition(physics.bodyId);
     }
 
+    //void PhysicsSystem::SetPosition(const Transform* transform, engine4::Vector2 position, b2Vec2 size)
+    //{
+    //    b2BodyDef bodyDef = 
+    //    bodyDef.position = { position.x + size.x * 0.5f, position.y + size.y * 0.5f };
+    //}
+
     b2WorldId PhysicsSystem::GetWorld() const
     {
         return worldId;

@@ -64,7 +64,7 @@ set(ENV{NASM_PATH} "${ENGINE4_NASM_PATH}")
 
 # Perl
 # set path to vendored Perl .exe
-set(ENGINE4_PERL_EXECUTABLE "${CMAKE_CURRENT_SOURCE_DIR}/Vendor/perl/perl/bin/perl.exe")
+set(ENGINE4_PERL_EXECUTABLE "${CMAKE_CURRENT_SOURCE_DIR}/Vendor/perl/perl/perl_bin/perl.exe")
 
 if(NOT EXISTS "${ENGINE4_PERL_EXECUTABLE}")
     message(FATAL_ERROR "Perl was not found in the Vendor directory.")

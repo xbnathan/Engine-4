@@ -27,7 +27,14 @@ x86/
 [Aa][Rr][Mm]/
 [Aa][Rr][Mm]64/
 bld/
+
+# Ignore bin directories except bundled Perl
 [Bb]in/
+!/Vendor/
+!/Vendor/perl/
+!/Vendor/perl/perl/
+!/Vendor/perl/perl/bin/
+
 [Oo]bj/
 [Oo]ut/
 

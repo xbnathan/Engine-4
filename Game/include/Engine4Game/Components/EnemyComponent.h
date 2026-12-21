@@ -12,6 +12,7 @@ namespace engine4game {
 
         std::string GetTypeName() const override { return "EnemyComponent"; }
 
+        // assign ID to enemy
         void SetEnemyID(float enemyIDVal) { enemyID = enemyIDVal; }
 
         float GetEnemyID() { return enemyID; }

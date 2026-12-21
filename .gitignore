@@ -361,3 +361,4 @@ FodyWeavers.xsd
 /Game/include/Engine4Game/Components/CollisionComponent.h
 /Game/src/Systems/CollisionSystem.cpp
 /Game/src/Systems/CollisionSystem.h
+/EditorApp/src/Engine4Editor.cpp

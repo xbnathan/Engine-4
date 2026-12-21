@@ -1,7 +1,7 @@
 #pragma once
 
-namespace engine4game {
-
+namespace engine4game 
+{
     class CheckpointComponent : public engine4::Component
     {
     private:
@@ -14,6 +14,7 @@ namespace engine4game {
 
         int GetCheckpointNumber() const { return checkpointNumber; }
 
+        // set checkpoint number
         void SetCheckpointNumber(int number) { checkpointNumber = number; }
     };
 

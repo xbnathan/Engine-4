@@ -1,11 +1,11 @@
 #include <Engine4/Scene.h>
 #include <Engine4/SpriteComponent.h>
 
-namespace engine4 
+namespace engine4
 {
     Scene::Scene(std::string name) : name_(std::move(name)) {}
 
-    GameObject& Scene::CreateObject(std::string name) 
+    GameObject& Scene::CreateObject(std::string name)
     {
         // create game object with next available scene ID
         std::unique_ptr<GameObject> object = std::make_unique<GameObject>(nextId_++, std::move(name));
@@ -119,20 +119,20 @@ namespace engine4
         }
     }
 
-    void Scene::Start() 
+    void Scene::Start()
     {
         // start only root objects to avoid starting children more than once
-        for (auto& object : objects_) 
+        for (auto& object : objects_)
         {
-            if (!object->Parent()) 
+            if (!object->Parent())
                 object->Start();
         }
     }
 
-    void Scene::FixedUpdate(Engine& engine, float dt) 
+    void Scene::FixedUpdate(Engine& engine, float dt)
     {
         // update only root objects, allowing them to update their children
-        for (auto& object : objects_) 
+        for (auto& object : objects_)
         {
             if (!object->Parent())
                 object->FixedUpdate(engine, dt);
@@ -141,7 +141,7 @@ namespace engine4
 
     void Scene::Render(Engine& engine) {
         // render only root objects, allowing them to render their children
-        for (auto& object : objects_) 
+        for (auto& object : objects_)
         {
             if (!object->Parent())
                 object->Render(engine);

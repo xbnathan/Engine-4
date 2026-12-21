@@ -4,7 +4,8 @@
 #include <nlohmann/json.hpp>
 
 namespace engine4 {
-    class SceneSerialiser final {
+    class SceneSerialiser final 
+    {
     public:
         // function types used to load and save custom components through JSON
         using ComponentLoader = std::function<void(GameObject&, const nlohmann::json&)>;

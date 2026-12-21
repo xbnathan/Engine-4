@@ -1,7 +1,7 @@
 #pragma once
 
-namespace engine4game {
-
+namespace engine4game 
+{
     class ProjectileComponent : public engine4::Component
     {
     private:
@@ -18,8 +18,10 @@ namespace engine4game {
 
         float GetMaxDistance() const { return maxDistance; }
 
+        // set maxi distance projectile can travel
         void SetMaxDistance(float maxDistanceVal) { maxDistance = maxDistanceVal; }
 
+        // store starting position who is firing and max distance
         void Initialise(engine4::Vector2 position, engine4::GameObject* owner, float distance)
         {
             startPosition = position;
@@ -27,11 +29,13 @@ namespace engine4game {
             maxDistance = distance;
         }
 
+        // check whether object is the one that fired
         bool IsObjectThatFired(engine4::GameObject& object) const
         {
             return objectThatFired == &object;
         }
 
+        // check whether projectile has travelled beyond max distance
         bool OverMaxDistance(engine4::Vector2 position) const
         {
             float x = position.x - startPosition.x;

@@ -1,34 +1,35 @@
 #include "Engine4game/Game.h"
 
-#include <Engine4/Engine.h>
-#include <Engine4/Renderer.h>
 #include <Engine4/Input.h>
-
-#include "Engine4/SceneSerialiser.h"
 
 #include <Engine4/ResourceManager.h>
 #include <Engine4/VFS.h>
 #include <Engine4/DFS.h>
 #include <Engine4/ZFS.h>
-#include <Engine4/AudioSystem.h>
 
 #include "ComponentRegister.cpp"
 
-#include <iostream>
 #include <Log.h>
 #include <imgui.h>
 
-namespace engine4game {
-
-    DemoGame::DemoGame(std::uint8_t red, std::uint8_t green, std::uint8_t blue) noexcept
+namespace engine4game
+{
+    DemoGame::DemoGame(std::uint8_t red, std::uint8_t green, std::uint8_t blue) noexcept {}
+    
+    void DestroyLoadedProjectiles(engine4::Scene& scene)
     {
+        for (auto& object : scene.Objects())
+        {
+            if (object->GetName() == "Projectile")
+                scene.DestroyObject(*object);
+        }
     }
 
     bool DemoGame::Start(engine4::Engine& engine)
     {
+        // get engine's file system and locate resource archive
         auto& files = engine.FileSystem();
         const auto archive = engine.BasePath() / "Resources.zip";
-        
 
         // Mount names are virtual. The two arguments below identify a zip on disk and a root folder inside the zip.
         files.Mount("zipAssets", std::make_unique<engine4::ZFS>(archive, "Resources"));
@@ -37,22 +38,27 @@ namespace engine4game {
         // Choose a deeper zip root to give those files a shorter virtual path.
         files.Mount("audio", std::make_unique<engine4::ZFS>(archive, "Resources/Audio"));
         files.Mount("scenes", std::make_unique<engine4::ZFS>(archive, "Resources/Scenes"));
-        files.Mount("textures", std::make_unique<engine4::ZFS>(archive, "Resources/Texures"));
+        files.Mount("textures", std::make_unique<engine4::ZFS>(archive, "Resources/Textures"));
 
+        // create and mount directory used to store saved files
         files.CreateDirectory("dirAssets/Saves");
         files.Mount("saved", std::make_unique<engine4::DFS>(engine.BasePath() / "Resources" / "Saves"));
 
+        // load sounds used by game
         engine.Audio().LoadSound(engine.FileSystem(), "audio/jump.wav");
         engine.Audio().LoadSound(engine.FileSystem(), "audio/shoot.wav");
         engine.Audio().LoadSound(engine.FileSystem(), "audio/loopTrack.wav");
         engine.Audio().SetMasterVolume(0.25f);
 
+        // register custom components so they can be loaded from scene files
         engine4game::RegisterGameComponents();
+
         currentLevel = "scenes/Level1.json";
         scene_ = engine4::SceneSerialiser::FromJson(engine.FileSystem().ReadText(currentLevel));
         scene_.InitialisePhysics(physicsSystem_);
         scene_.Start();
 
+        // remove any previous left over checkpoints
         const auto checkpointPath = engine.BasePath() / "Resources" / "Saves" / "Checkpoint.json";
 
         if (std::filesystem::exists(checkpointPath))
@@ -60,12 +66,11 @@ namespace engine4game {
 
         activeCheckpointNumber = 0;
 
-        std::cout << "Loaded " << scene_.Name() << " (" << scene_.Objects().size()
-            << " objects). WASD: move; Space: K; L: load save; Esc: quit." << std::endl;
-
+        // set up camera
         engine.Graphics().SetCamera(&camera);
         camera.SetZoom(1.0f);
 
+        // background track
         engine.Audio().PlaySound("audio/loopTrack.wav", 0.5f, true);
 
         return true;
@@ -73,14 +78,16 @@ namespace engine4game {
 
     void DemoGame::FixedUpdate(engine4::Engine& engine, float seconds)
     {
+        // handle player input and update scene
         HandleInput(engine);
 
         scene_.FixedUpdate(engine, seconds);
 
-		scene_.UpdatePhysics(physicsSystem_, seconds);
+        scene_.UpdatePhysics(physicsSystem_, seconds);
 
         engine4game::CheckpointComponent* activatedCheckpoint = nullptr;
 
+        // check all collisions from physics system
         for (auto& [physicsA, physicsB] : physicsSystem_.GetContactEvents())
         {
             bool enemyKilled = false;
@@ -88,9 +95,11 @@ namespace engine4game {
             auto& objectA = physicsA->Owner();
             auto& objectB = physicsB->Owner();
 
+            // skip collisions with objects waiting for removal
             if (scene_.IsPendingRemoval(objectA) || scene_.IsPendingRemoval(objectB))
                 continue;
 
+            // get components needed
             auto* playerA = objectA.GetComponent<engine4game::PlayerController>();
             auto* playerB = objectB.GetComponent<engine4game::PlayerController>();
 
@@ -111,9 +120,11 @@ namespace engine4game {
             auto* transformA = objectA.GetComponent<engine4::Transform>();
             auto* transformB = objectB.GetComponent<engine4::Transform>();
 
+            // check whether player has reached new checkpoint
             if (checkpoint && checkpoint->GetCheckpointNumber() != activeCheckpointNumber)
                 activatedCheckpoint = checkpoint;
 
+            // check whether player has landed on enemy
             if (playerA && enemyB && transformA && transformB && spriteA && spriteB)
             {
                 if (transformA->GetPosition().y + spriteA->GetSize().y <= transformB->GetPosition().y + 5.0f)
@@ -123,6 +134,7 @@ namespace engine4game {
                 }
             }
 
+            // check same collision from opposite object order
             if (playerB && enemyA && transformA && transformB && spriteA && spriteB)
             {
                 if (transformB->GetPosition().y + spriteB->GetSize().y <= transformA->GetPosition().y + 5.0f)
@@ -132,30 +144,36 @@ namespace engine4game {
                 }
             }
 
+            // get health and damage components
             auto* healthA = objectA.GetComponent<engine4game::HealthComponent>();
             auto* healthB = objectB.GetComponent<engine4game::HealthComponent>();
 
             auto* damageA = objectA.GetComponent<engine4game::DamageComponent>();
             auto* damageB = objectB.GetComponent<engine4game::DamageComponent>();
 
+            // handle projectile collisions separately
             if (projectileA || projectileB)
             {
+                // check whether first object is projectile
                 if (projectileA)
                 {
                     auto* healthB = objectB.GetComponent<engine4game::HealthComponent>();
                     auto* damageA = objectA.GetComponent<engine4game::DamageComponent>();
 
+                    // damage other object if it wasn't one who fired it
                     if (healthB && damageA && !projectileA->IsObjectThatFired(objectB))
                     {
                         healthB->TakeDamage(damageA->GetDamage());
                         LOG_INFO("Projectile hit {}. Health: {}", objectB.GetName(), healthB->GetHealth());
                         scene_.DestroyObject(objectA);
 
+                        // delete object if health is empty
                         if (healthB->GetHealth() <= 0)
                             scene_.DestroyObject(objectB);
                     }
                 }
 
+                // same checks but for other object
                 if (projectileB)
                 {
                     auto* healthA = objectA.GetComponent<engine4game::HealthComponent>();
@@ -175,6 +193,7 @@ namespace engine4game {
                 continue;
             }
 
+            // apply damage when neither object is killed by jumping on enemy
             if (!enemyKilled && healthA && damageB)
             {
                 healthA->TakeDamage(damageB->GetDamage());
@@ -188,6 +207,7 @@ namespace engine4game {
             }
         }
 
+        // save scene when new checkpoint is activated
         if (activatedCheckpoint)
         {
             activeCheckpointNumber = activatedCheckpoint->GetCheckpointNumber();
@@ -201,6 +221,7 @@ namespace engine4game {
             LOG_INFO("Checkpoint {} activated", activeCheckpointNumber);
         }
 
+        // remove projectiles that have travelled beyond max distance
         for (auto& object : scene_.Objects())
         {
             auto* projectile = object->GetComponent<engine4game::ProjectileComponent>();
@@ -210,6 +231,7 @@ namespace engine4game {
                 scene_.DestroyObject(*object);
         }
 
+        // process queued removals after checking collisions
         scene_.ProcessPendingObjectRemovals(physicsSystem_);
 
         auto& player = scene_.Objects()[0];
@@ -217,11 +239,13 @@ namespace engine4game {
         auto* transform = player->GetComponent<engine4::Transform>();
         auto* health = player->GetComponent<engine4game::HealthComponent>();
 
+        // keep camera following player
         if (transform)
         {
             camera.CameraFollow(*transform);
         }
 
+        // reload last checkpoint or current level if player dies
         if (health && transform && (health->GetHealth() <= 0 || transform->GetPosition().y > 400))
         {
             physicsSystem_.ClearContactEvents();
@@ -229,13 +253,16 @@ namespace engine4game {
 
             engine4game::RegisterGameComponents();
 
+            // load saved checkpoint if one exists
             if (engine.FileSystem().Exists("saved/Checkpoint.json"))
             {
                 scene_ = engine4::SceneSerialiser::FromJson(engine.FileSystem().ReadText("saved/Checkpoint.json"));
+                DestroyLoadedProjectiles(scene_);
                 LOG_INFO("Reloaded checkpoint {}", activeCheckpointNumber);
             }
             else
             {
+                // otherwise reload current level
                 scene_ = engine4::SceneSerialiser::FromJson(engine.FileSystem().ReadText(currentLevel));
                 activeCheckpointNumber = 0;
                 LOG_INFO("Reloaded Level {}", currentLevel);
@@ -250,20 +277,25 @@ namespace engine4game {
     {
         auto& input = engine.InputSystem();
 
+        // quit game using escape
         if (input.IsKeyDown(engine4::Key::Escape)) engine.Quit();
 
+        // read movement keys
         bool up = input.IsKeyDown(engine4::Key::Space);
         bool down = input.IsKeyDown(engine4::Key::S);
         bool left = input.IsKeyDown(engine4::Key::A);
         bool right = input.IsKeyDown(engine4::Key::D);
 
+        // get player's movement component
         auto* playerController = scene_.GetComponent<engine4game::PlayerController>();
 
+        // pass current movement input to player
         if (playerController)
         {
             playerController->SetMovementInput(up, down, left, right);
         }
 
+        // fire projectile using F
         if (input.IsKeyPressed(engine4::Key::F))
         {
             auto* playerController = scene_.GetComponent<engine4game::PlayerController>();
@@ -272,22 +304,27 @@ namespace engine4game {
             {
                 auto& player = playerController->Owner();
 
+                // retrieve components needed to create projectile
                 auto* playerTransform = player.GetComponent<engine4::Transform>();
                 auto* playerSprite = player.GetComponent<engine4::SpriteComponent>();
 
                 if (playerTransform && playerSprite)
                 {
+                    // create projectile as child of player
                     auto& projectile = scene_.CreateObject("Projectile");
                     projectile.SetParent(&player);
 
+                    // set projectile position relative to player
                     auto* transform = projectile.AddComponent<engine4::Transform>();
                     transform->SetPosition(playerSprite->GetSize().x, playerSprite->GetSize().y * 0.5f);
 
+                    // add projectile sprite
                     auto* sprite = projectile.AddComponent<engine4::SpriteComponent>();
                     sprite->texturePath = "zipAssets/Textures/ProjectileTex.png";
                     sprite->size = { 16.0f, 16.0f };
                     sprite->layer = 2;
 
+                    // configure projectile physics
                     auto* physics = projectile.AddComponent<engine4::PhysicsComponent>();
                     physics->bodyType = b2_dynamicBody;
                     physics->density = 0.1f;
@@ -295,85 +332,98 @@ namespace engine4game {
                     physics->restitution = 0.0f;
                     physics->fixedRotation = false;
 
+                    // set damage dealt
                     auto* damage = projectile.AddComponent<engine4game::DamageComponent>();
                     damage->SetDamage(25.0f);
 
+                    // initialise projectile
                     auto* projectileComponent = projectile.AddComponent<engine4game::ProjectileComponent>();
                     projectileComponent->Initialise(transform->World().position, &player, 500.0f);
 
                     auto world = transform->World();
 
+                    // create physics body using world position and scaled sprite size
                     physicsSystem_.CreateBoxBody(*physics, b2Vec2(world.position.x, world.position.y), b2Vec2(sprite->GetSize().x * world.scale.x, sprite->GetSize().y * world.scale.y));
 
                     physicsSystem_.SetVelocity(*physics, b2Vec2(300.0f, 0.0f));
 
+                    // play shooting sound
                     engine.Audio().PlaySound("audio/shoot.wav", 0.5f);
                 }
             }
         }
 
-        if (input.IsKeyPressed(engine4::Key::K)) {
+        // save scenes using K
+        if (input.IsKeyPressed(engine4::Key::K))
+        {
+            // set save file path
             const auto path = engine.BasePath() / "Resources" / "Saves" / "SavedScene.json";
-            auto* playerTransform = scene_.Objects()[0]->GetComponent<engine4::Transform>();
-            engine4game::RegisterGameComponents();
-            LOG_WARN("BEFORE SAVE: X={}, Y={}", playerTransform->Position.x, playerTransform->Position.y);
+
+            // save current scene
             engine4::SceneSerialiser::Save(scene_, path);
-            LOG_WARN("AFTER SAVE: X={}, Y={}", playerTransform->Position.x, playerTransform->Position.y);
-            std::cout << "Saved scene to " << path << '\n';
+
+            LOG_INFO("Saved scene to {}", path.string());
         }
 
         if (input.IsKeyPressed(engine4::Key::L) && engine.FileSystem().Exists("saved/SavedScene.json"))
         {
+            // clear and shut down physics events
             physicsSystem_.ClearContactEvents();
             scene_.ShutdownPhysics(physicsSystem_);
 
-            engine4game::RegisterGameComponents();
-
+            // load saved scene
             scene_ = engine4::SceneSerialiser::FromJson(engine.FileSystem().ReadText("saved/SavedScene.json"));
+            DestroyLoadedProjectiles(scene_);
 
+            // reinitialise physics and start scene
             scene_.InitialisePhysics(physicsSystem_);
             scene_.Start();
 
-            std::cout << "Reloaded saved scene\n";
+            LOG_INFO("Reloaded saved scene");
         }
     }
 
     void DemoGame::Render(engine4::Engine& engine)
     {
+        // clear screen before rendering scene
         engine.Graphics().Clear(173, 216, 230);
 
-		scene_.Render(engine);
-
+        // render scene and ImGui
+        scene_.Render(engine);
         RenderImGui(engine);
     }
 
     void DemoGame::RenderImGui(engine4::Engine& engine)
     {
+        // begin ImGui
         ImGui::Begin("Game Engine Demo");
 
         ImGui::Text("Hello :)");
 
         if (ImGui::Button("Level 1"))
         {
+            // clear and shut down physics events
             physicsSystem_.ClearContactEvents();
             scene_.ShutdownPhysics(physicsSystem_);
 
+            // release current scene and objects
             scene_ = engine4::Scene{};
 
             engine.Resources().Clear();
 
             activeCheckpointNumber = 0;
 
+            // remove any checkpoint save
             const auto checkpointPath = engine.BasePath() / "Resources" / "Saves" / "Checkpoint.json";
 
             if (std::filesystem::exists(checkpointPath))
                 std::filesystem::remove(checkpointPath);
 
-            engine4game::RegisterGameComponents();
-
+            // load level 1 from file
             currentLevel = "scenes/Level1.json";
             scene_ = engine4::SceneSerialiser::FromJson(engine.FileSystem().ReadText(currentLevel));
 
+            // initialise physics and start new scene
             scene_.InitialisePhysics(physicsSystem_);
             scene_.Start();
 
@@ -382,25 +432,28 @@ namespace engine4game {
 
         if (ImGui::Button("Level 2"))
         {
+            // clear and shut down physics events
             physicsSystem_.ClearContactEvents();
             scene_.ShutdownPhysics(physicsSystem_);
 
+            // release current scene and objects
             scene_ = engine4::Scene{};
 
             engine.Resources().Clear();
 
             activeCheckpointNumber = 0;
 
+            // remove any checkpoint save
             const auto checkpointPath = engine.BasePath() / "Resources" / "Saves" / "Checkpoint.json";
 
             if (std::filesystem::exists(checkpointPath))
                 std::filesystem::remove(checkpointPath);
 
-            engine4game::RegisterGameComponents();
-
+            // load level 2 from file
             currentLevel = "scenes/Level2.json";
             scene_ = engine4::SceneSerialiser::FromJson(engine.FileSystem().ReadText(currentLevel));
 
+            // initialise physics and start the new scene
             scene_.InitialisePhysics(physicsSystem_);
             scene_.Start();
 
@@ -413,22 +466,25 @@ namespace engine4game {
 
             if (playerController)
             {
+                // get player object and transform
                 auto& player = playerController->Owner();
-
                 auto* playerTransform = player.GetComponent<engine4::Transform>();
 
                 if (playerTransform)
                 {
+                    // create enemy near player
                     auto& enemy = scene_.CreateObject("Enemy");
 
                     auto* transform = enemy.AddComponent<engine4::Transform>();
                     transform->SetPosition(playerTransform->GetPosition().x + 100.0f, playerTransform->GetPosition().y - 150.0f);
 
+                    // add enemy sprite
                     auto* sprite = enemy.AddComponent<engine4::SpriteComponent>();
                     sprite->texturePath = "zipAssets/Textures/EnemyTex.tif";
                     sprite->size = { 50.0f, 70.0f };
                     sprite->layer = 0;
 
+                    // configure enemy physics body
                     auto* physics = enemy.AddComponent<engine4::PhysicsComponent>();
                     physics->bodyType = b2BodyType::b2_dynamicBody;
                     physics->density = 1.0f;
@@ -436,44 +492,43 @@ namespace engine4game {
                     physics->restitution = 0.0f;
                     physics->fixedRotation = false;
 
+                    // give enemy health and contact damage
                     auto* health = enemy.AddComponent<engine4game::HealthComponent>();
                     health->SetHealth(50.0f);
 
                     auto* damage = enemy.AddComponent<engine4game::DamageComponent>();
                     damage->SetDamage(30.0f);
 
+                    // assign unique ID
                     auto* enemyComponent = enemy.AddComponent<engine4game::EnemyComponent>();
                     enemyComponent->SetEnemyID(nextEnemyID++);
 
+                    // create enemy physics body
                     physicsSystem_.CreateBoxBody(*physics, b2Vec2(transform->GetPosition().x, transform->GetPosition().y), b2Vec2(sprite->GetSize().x, sprite->GetSize().y));
 
                     LOG_INFO("Spawned enemy with ID {}", nextEnemyID - 1);
                 }
             }
-
         }
 
         if (ImGui::Button("Clear Projectiles"))
         {
-            for (int i = 0; i < scene_.Objects().size(); i++)
-            {
-                if (scene_.Objects()[i].get()->GetName() == std::string("Projectile"))
-                {
-                    scene_.DestroyObject(*scene_.Objects()[i]);
-                }
-            }
+            DestroyLoadedProjectiles(scene_);
         }
 
         ImGui::End();
     }
 
-    void DemoGame::Stop(engine4::Engine& engine) {
+    void DemoGame::Stop(engine4::Engine& engine) 
+    {
+        // clear and shut down physics events
         physicsSystem_.ClearContactEvents();
         scene_.ShutdownPhysics(physicsSystem_);
 
         scene_ = engine4::Scene{}; // Release components and textures before clearing resources.
         engine.Resources().Clear();
 
+        // unmount all files
         engine.FileSystem().Unmount("dirAssets");
         engine.FileSystem().Unmount("zipAssets");
         engine.FileSystem().Unmount("saved");

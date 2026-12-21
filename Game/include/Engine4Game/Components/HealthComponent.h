@@ -1,7 +1,7 @@
 #pragma once
 
-namespace engine4game {
-
+namespace engine4game 
+{
     class HealthComponent : public engine4::Component
     {
     private:
@@ -10,6 +10,7 @@ namespace engine4game {
     public:
         explicit HealthComponent(engine4::GameObject& owner) : engine4::Component(owner) {}
 
+        // reduce health when object takes damage
         void TakeDamage(float damage)
         {
             health -= damage;

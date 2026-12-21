@@ -12,6 +12,7 @@ namespace engine4game {
 
         std::string GetTypeName() const override { return "DamageComponent"; }
 
+        // set damage values
         void SetDamage(float damageVal) { damage = damageVal; }
 
         float GetDamage() { return damage; }

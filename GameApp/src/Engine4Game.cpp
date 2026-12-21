@@ -1,8 +1,9 @@
-#include <engine4/Engine.h>
-#include <engine4game/Game.h>
+#include <Engine4game/Game.h> 
 #include "../../Log/include/Log.h"
 
-int main() {
+// demo game entry point
+int main() 
+{
     engine4::Log::Init();
     engine4::Engine engine;
     if (!engine.Initialise("Engine4")) return 1;

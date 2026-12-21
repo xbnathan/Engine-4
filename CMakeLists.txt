@@ -149,8 +149,8 @@ add_library(Game STATIC Game/src/Game.cpp)
 # create engine shared library
 add_library(Engine SHARED
     Engine/src/Engine.cpp
-    Engine/src/Renderer.cpp
-    Engine/src/TextureSDL.cpp
+    Engine/src/Rendering/Renderer.cpp
+    Engine/src/Rendering/TextureSDL.cpp
 
     Engine/src/Debug/Console.cpp
 
@@ -158,22 +158,22 @@ add_library(Engine SHARED
     Engine/include/Engine4/GameObject.h
     Engine/include/Engine4/Transform.h
 
-    Engine/src/Sprite.cpp
+    Engine/src/Rendering/Sprite.cpp
     Engine/src/Input.cpp
-    Engine/src/PhysicsSystem.cpp
+    Engine/src/Physics/PhysicsSystem.cpp
 
-    Engine/src/Scene.cpp
-    Engine/include/Engine4/SceneSerialiser.h
-    Engine/src/SceneSerialiser.cpp
+    Engine/src/SceneManagement/Scene.cpp
+    Engine/include/Engine4/SceneManagement/SceneSerialiser.h
+    Engine/src/SceneManagement/SceneSerialiser.cpp
     
-    Engine/src/ResourceManager.cpp
-    Engine/src/DFS.cpp
-    Engine/src/ZFS.cpp
-    Engine/src/VFS.cpp
+    Engine/src/Rendering/ResourceManager.cpp
+    Engine/src/FileSystems/DFS.cpp
+    Engine/src/FileSystems/ZFS.cpp
+    Engine/src/FileSystems/VFS.cpp
 
-    Engine/src/AudioSystem.cpp
+    Engine/src/Audio/AudioSystem.cpp
 
-    Engine/src/Camera.cpp
+    Engine/src/Rendering/Camera.cpp
 
     ${imgui_SOURCE_DIR}/imgui.cpp
     ${imgui_SOURCE_DIR}/imgui_draw.cpp

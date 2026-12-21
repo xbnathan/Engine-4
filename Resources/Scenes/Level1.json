@@ -10,7 +10,8 @@
           "posX": 10,
           "posY": 15,
           "scaleX": 1,
-          "scaleY": 1
+          "scaleY": 1,
+          "rotation": 0
         },
         {
           "type": "Sprite",
@@ -25,7 +26,7 @@
           "density": 1.0,
           "friction": 0.3,
           "restitution": 0.0,
-          "fixedRotation": true
+          "fixedRotation": false
         },
         {
           "type": "PlayerController",
@@ -46,7 +47,8 @@
           "posX": 30,
           "posY": 15,
           "scaleX": 0.7,
-          "scaleY": 0.7
+          "scaleY": 0.7,
+          "rotation": 0
         },
         {
           "type": "Sprite",
@@ -66,7 +68,8 @@
           "posX": 0,
           "posY": 300,
           "scaleX": 1,
-          "scaleY": 1
+          "scaleY": 1,
+          "rotation": 0
         },
         {
           "type": "Sprite",
@@ -93,7 +96,8 @@
           "posX": 0,
           "posY": -100,
           "scaleX": 1,
-          "scaleY": 1
+          "scaleY": 1,
+          "rotation": 0
         },
         {
           "type": "Sprite",
@@ -112,7 +116,8 @@
           "posX": 250,
           "posY": 250,
           "scaleX": 1,
-          "scaleY": 1
+          "scaleY": 1,
+          "rotation": 0
         },
         {
           "type": "Sprite",
@@ -144,7 +149,8 @@
           "posX": 700,
           "posY": 150,
           "scaleX": 1,
-          "scaleY": 1
+          "scaleY": 1,
+          "rotation": 0
         },
         {
           "type": "Sprite",
@@ -155,8 +161,8 @@
         },
         {
           "type": "PhysicsComponent",
-          "bodyType": "static",
-          "density": 1.0,
+          "bodyType": "kinematic",
+          "density": 0.0,
           "friction": 0.3,
           "restitution": 0.0,
           "fixedRotation": false
@@ -172,7 +178,8 @@
           "posX": 1300,
           "posY": 250,
           "scaleX": 1,
-          "scaleY": 1
+          "scaleY": 1,
+          "rotation": 0
         },
         {
           "type": "Sprite",
@@ -199,7 +206,8 @@
           "posX": 1500,
           "posY": 200,
           "scaleX": 1,
-          "scaleY": 1
+          "scaleY": 1,
+          "rotation": 0
         },
         {
           "type": "Sprite",
@@ -228,7 +236,8 @@
           "posX": 1800,
           "posY": 150,
           "scaleX": 1,
-          "scaleY": 1
+          "scaleY": 1,
+          "rotation": 0
         },
         {
           "type": "Sprite",
@@ -255,7 +264,8 @@
           "posX": 1950,
           "posY": 100,
           "scaleX": 1,
-          "scaleY": 1
+          "scaleY": 1,
+          "rotation": 0
         },
         {
           "type": "Sprite",
@@ -282,7 +292,7 @@
         },
         {
           "type": "EnemyComponent",
-          "enemyID":  1
+          "enemyID": 1
         }
       ]
     }

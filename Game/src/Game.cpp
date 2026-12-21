@@ -2,10 +2,10 @@
 
 #include <Engine4/Input.h>
 
-#include <Engine4/ResourceManager.h>
-#include <Engine4/VFS.h>
-#include <Engine4/DFS.h>
-#include <Engine4/ZFS.h>
+#include <Engine4/Rendering/ResourceManager.h>
+#include <Engine4/FileSystems/VFS.h>
+#include <Engine4/FileSystems/DFS.h>
+#include <Engine4/FileSystems/ZFS.h>
 
 #include "ComponentRegister.cpp"
 
@@ -86,6 +86,43 @@ namespace engine4game
         scene_.UpdatePhysics(physicsSystem_, seconds);
 
         engine4game::CheckpointComponent* activatedCheckpoint = nullptr;
+
+        // update ground contacts using current physics contacts
+        for (auto& object : scene_.Objects())
+        {
+            auto* player = object->GetComponent<engine4game::PlayerController>();
+            auto* playerPhysics = object->GetComponent<engine4::PhysicsComponent>();
+
+            if (!player || !playerPhysics || !b2Body_IsValid(playerPhysics->bodyId))
+                continue;
+
+            player->ClearGroundContacts();
+
+            auto contacts = physicsSystem_.GetContactData(*playerPhysics);
+
+            for (auto& contact : contacts)
+            {
+                auto bodyA = b2Shape_GetBody(contact.shapeIdA);
+                auto bodyB = b2Shape_GetBody(contact.shapeIdB);
+
+                auto* physicsA = static_cast<engine4::PhysicsComponent*>(b2Body_GetUserData(bodyA));
+                auto* physicsB = static_cast<engine4::PhysicsComponent*>(b2Body_GetUserData(bodyB));
+
+                if (!physicsA || !physicsB)
+                    continue;
+
+                // determine whether the contact provides upward support
+                b2Vec2 normal = contact.manifold.normal;
+
+                if (physicsA == playerPhysics)
+                    normal = { -normal.x, -normal.y };
+                else if (physicsB != playerPhysics)
+                    continue;
+
+                if (contact.manifold.pointCount > 0 && normal.y < -0.5f)
+                    player->AddGroundContact(physicsA == playerPhysics ? physicsB : physicsA);
+            }
+        }
 
         // check all collisions from physics system
         for (auto& [physicsA, physicsB] : physicsSystem_.GetContactEvents())
@@ -517,16 +554,25 @@ namespace engine4game
             auto platformTransform = platform.get()->GetComponent<engine4::Transform>();
             auto platformPhysics = platform.get()->GetComponent<engine4::PhysicsComponent>();
 
-            b2Pos position = { platformTransform->GetPosition().x, platformTransform->GetPosition().y };
-            float pos[2] = { position.x, position.y };
+            float pos[2] = { platformTransform->GetPosition().x, platformTransform->GetPosition().y };
 
-                if (ImGui::SliderFloat2("Platform Position", pos, 0.f, 1000.f))
-                {
-                    platformTransform->SetPosition(engine4::Vector2(pos[0], pos[1]));
-                    platformPhysics->SetPosition(b2Vec2(pos[0], pos[1]));;
-                    b2Body_SetTransform(platformPhysics->bodyId, b2Pos(pos[0], pos[1]), b2MakeRot(0));
-                    physicsSystem_.SynchroniseTransform(*platformPhysics, *platformTransform, b2Vec2(150, 32));
-                }
+            if (ImGui::SliderFloat("Platform X Position", &pos[0], 648.f, 1000.f))
+            {
+                physicsSystem_.SetPosition(*platformPhysics, *platformTransform, b2Vec2(pos[0], pos[1]), b2Vec2(300, 64));
+            }
+
+            if (ImGui::SliderFloat("Platform Y Position", &pos[1], 0.f, 1000.f))
+            {
+                physicsSystem_.SetPosition(*platformPhysics, *platformTransform, b2Vec2(pos[0], pos[1]), b2Vec2(300, 64));
+            }
+
+            float rotation = platformTransform->GetRotation();
+
+            if (ImGui::SliderFloat("Platform Rotation", &rotation, -180.f, 180.f))
+            {
+                platformTransform->SetRotation(rotation);
+                b2Body_SetTransform(platformPhysics->bodyId, b2Vec2(pos[0] + 150.f, pos[1] + 32.f), b2MakeRot(rotation * engine4::deg2rad));
+            }
         }
 
         if (ImGui::Button("Clear Projectiles"))

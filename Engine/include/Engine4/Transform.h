@@ -1,36 +1,10 @@
 #pragma once
 
 #include <Engine4/GameObject.h>
-#include <cmath>
+#include "../../src/Math/Vector2.h"
 
 namespace engine4 
 {
-    struct Vector2
-    {
-        float x = 0.0f;
-        float y = 0.0f;
-
-        Vector2() = default;
-
-        Vector2(float x, float y) : x(x), y(y) {}
-
-        Vector2 operator+(const Vector2& other) const
-        {
-            return 
-            {
-                x + other.x,
-                y + other.y
-            };
-        }
-
-        Vector2& operator+=(const Vector2& other)
-        {
-            x += other.x;
-            y += other.y;
-            return *this;
-        }
-    };
-
     // converts degrees into radians
     constexpr float deg2rad = 3.14159265358979323846f / 180.0f;
 

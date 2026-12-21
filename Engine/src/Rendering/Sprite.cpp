@@ -1,5 +1,5 @@
-#include <Engine4/SpriteComponent.h>
-#include <Engine4/ResourceManager.h>
+#include <Engine4/Rendering/SpriteComponent.h>
+#include <Engine4/Rendering/ResourceManager.h>
 
 namespace engine4 
 {

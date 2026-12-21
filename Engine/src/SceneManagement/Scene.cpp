@@ -1,5 +1,5 @@
-#include <Engine4/Scene.h>
-#include <Engine4/SpriteComponent.h>
+#include <Engine4/SceneManagement/Scene.h>
+#include <Engine4/Rendering/SpriteComponent.h>
 
 namespace engine4
 {

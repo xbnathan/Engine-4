@@ -1,6 +1,6 @@
 #pragma once
 
-#include <Engine4/Texture.h>
+#include <Engine4/Rendering/Texture.h>
 
 class SDL_Texture;
 

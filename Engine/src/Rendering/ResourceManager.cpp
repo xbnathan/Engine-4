@@ -1,9 +1,9 @@
-#include <Engine4/ResourceManager.h>
-#include <Engine4/Renderer.h>
-#include <Engine4/Texture.h>
-#include <Engine4/VFS.h>
+#include <Engine4/Rendering/ResourceManager.h>
+#include <Engine4/Rendering/Renderer.h>
+#include <Engine4/Rendering/Texture.h>
+#include <Engine4/FileSystems/VFS.h>
 
-#include "FilePathUtil.h"
+#include "../FileSystems/FilePathUtil.h"
 
 namespace engine4 
 {

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Engine4/Transform.h"
-#include "Engine4/PhysicsComponent.h"
+#include "Engine4/Physics/PhysicsComponent.h"
 
 #include <box2d/box2d.h>
 
@@ -28,13 +28,15 @@ namespace engine4
         void SynchroniseTransform(const PhysicsComponent& physics, engine4::Transform& transform, b2Vec2 size);
 
         // returns contact events generated during latest update
+        std::vector<b2ContactData> GetContactData(const PhysicsComponent& physics) const;
         const std::vector<std::pair<PhysicsComponent*, PhysicsComponent*>>& GetContactEvents() const { return contactEvents; }
+        const std::vector<std::pair<PhysicsComponent*, PhysicsComponent*>>& GetContactEndEvents() const { return contactEndEvents; }
 
         void ClearContactEvents() noexcept;
 
         b2Vec2 GetPosition(const PhysicsComponent& physics) const;
 
-        void SetPosition(const Transform* transform, engine4::Vector2 position, b2Vec2 size);
+        void SetPosition(PhysicsComponent& physics, Transform& transform, b2Vec2 position, b2Vec2 size);
 
         b2WorldId GetWorld() const;
 
@@ -53,5 +55,6 @@ namespace engine4
 
         // stores collision and sensor events
         std::vector<std::pair<PhysicsComponent*, PhysicsComponent*>> contactEvents;
+        std::vector<std::pair<PhysicsComponent*, PhysicsComponent*>> contactEndEvents;
     };
 }

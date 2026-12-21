@@ -1,5 +1,5 @@
-#include <Engine4/Renderer.h>
-#include <Engine4/TextureSDL.h>
+#include <Engine4/Rendering/Renderer.h>
+#include <Engine4/Rendering/TextureSDL.h>
 #include <SDL3_image/SDL_image.h>
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_sdlrenderer3.h"

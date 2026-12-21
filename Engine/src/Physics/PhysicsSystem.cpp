@@ -1,4 +1,4 @@
-#include "Engine4/PhysicsSystem.h"
+#include "Engine4/Physics/PhysicsSystem.h"
 
 namespace engine4
 {
@@ -24,6 +24,7 @@ namespace engine4
     {
         // clear contact events from previous update
         contactEvents.clear();
+        contactEndEvents.clear();
 
         // accumulate elapsed time for fixed physics steps
         accumulator += deltaTime;
@@ -75,6 +76,27 @@ namespace engine4
                     contactEvents.push_back({ physicsA, physicsB });
             }
 
+            // process the end of any contacts
+            for (int i = 0; i < events.endCount; i++)
+            {
+                auto& event = events.endEvents[i];
+
+                if (!b2Shape_IsValid(event.shapeIdA) || !b2Shape_IsValid(event.shapeIdB))
+                    continue;
+
+                b2BodyId bodyA = b2Shape_GetBody(event.shapeIdA);
+                b2BodyId bodyB = b2Shape_GetBody(event.shapeIdB);
+
+                if (!b2Body_IsValid(bodyA) || !b2Body_IsValid(bodyB))
+                    continue;
+
+                auto* physicsA = static_cast<PhysicsComponent*>(b2Body_GetUserData(bodyA));
+                auto* physicsB = static_cast<PhysicsComponent*>(b2Body_GetUserData(bodyB));
+
+                if (physicsA && physicsB)
+                    contactEndEvents.push_back({ physicsA, physicsB });
+            }
+
             // subtract completed physics step from accumulator
             accumulator -= FIXED_TIME_STEP;
         }
@@ -96,8 +118,8 @@ namespace engine4
 
         // store reference to component for collision event handling
         bodyDef.userData = &physics;
-        physics.bodyId = b2CreateBody(worldId, &bodyDef);
         bodyDef.motionLocks.angularZ = physics.fixedRotation;
+        physics.bodyId = b2CreateBody(worldId, &bodyDef);
 
         // create a box shape using half the supplied dimensions
         b2Polygon box = b2MakeBox(size.x * 0.5f, size.y * 0.5f);
@@ -120,7 +142,11 @@ namespace engine4
         if (!b2Body_IsValid(physics.bodyId))
             return;
 
-        // destroy Box2D body and reset handle
+        // remove references to components from stored contact events
+        std::erase_if(contactEvents, [&physics](const auto& contact) { return contact.first == &physics || contact.second == &physics; });
+        std::erase_if(contactEndEvents, [&physics](const auto& contact) { return contact.first == &physics || contact.second == &physics; });
+
+        // destroy body and reset handle
         b2DestroyBody(physics.bodyId);
 
         physics.bodyId = b2_nullBodyId;
@@ -141,6 +167,23 @@ namespace engine4
         transform.SetWorldPosition({ position.x - size.x * 0.5f, position.y - size.y * 0.5f });
     }
 
+    std::vector<b2ContactData> PhysicsSystem::GetContactData(const PhysicsComponent& physics) const
+    {
+        if (!b2Body_IsValid(physics.bodyId))
+            return {};
+
+        int capacity = b2Body_GetContactCapacity(physics.bodyId);
+
+        if (capacity == 0)
+            return {};
+
+        std::vector<b2ContactData> contacts(capacity);
+        int count = b2Body_GetContactData(physics.bodyId, contacts.data(), capacity);
+        contacts.resize(count);
+
+        return contacts;
+    }
+
     void PhysicsSystem::ClearContactEvents() noexcept
     {
         contactEvents.clear();
@@ -154,11 +197,18 @@ namespace engine4
         return b2Body_GetPosition(physics.bodyId);
     }
 
-    //void PhysicsSystem::SetPosition(const Transform* transform, engine4::Vector2 position, b2Vec2 size)
-    //{
-    //    b2BodyDef bodyDef = 
-    //    bodyDef.position = { position.x + size.x * 0.5f, position.y + size.y * 0.5f };
-    //}
+    void PhysicsSystem::SetPosition(PhysicsComponent& physics, Transform& transform, b2Vec2 position, b2Vec2 size)
+    {
+        if (!b2Body_IsValid(physics.bodyId))
+            return;
+
+        physics.position = position;
+        transform.SetWorldPosition({ position.x, position.y });
+        b2Body_SetTransform(physics.bodyId, { position.x + size.x * 0.5f, position.y + size.y * 0.5f }, b2MakeRot(transform.GetRotation() * deg2rad));
+
+        // Wake any dynamic bodies that were touching this object.
+        b2Body_WakeTouching(physics.bodyId);
+    }
 
     b2WorldId PhysicsSystem::GetWorld() const
     {

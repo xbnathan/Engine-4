@@ -1,5 +1,5 @@
-#include <Engine4/AudioSystem.h>
-#include <Engine4/VFS.h>
+#include <Engine4/Audio/AudioSystem.h>
+#include <Engine4/FileSystems/VFS.h>
 
 namespace engine4 
 {

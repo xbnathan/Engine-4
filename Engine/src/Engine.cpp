@@ -1,9 +1,9 @@
 ﻿#include <Engine4/Engine.h>
-#include <Engine4/Renderer.h>
+#include <Engine4/Rendering/Renderer.h>
 #include <Engine4/Input.h>
-#include <Engine4/VFS.h>
-#include <Engine4/ResourceManager.h>
-#include <Engine4/AudioSystem.h>
+#include <Engine4/FileSystems/VFS.h>
+#include <Engine4/Rendering/ResourceManager.h>
+#include <Engine4/Audio/AudioSystem.h>
 #include <Engine4/Debug/Console.h>
 
 #include <imgui_impl_sdl3.h>

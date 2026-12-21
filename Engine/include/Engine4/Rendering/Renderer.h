@@ -1,7 +1,7 @@
 #pragma once
 
 #include <Engine4/Engine.h>
-#include <Engine4/Camera.h>
+#include <Engine4/Rendering/Camera.h>
 
 struct SDL_Window;
 

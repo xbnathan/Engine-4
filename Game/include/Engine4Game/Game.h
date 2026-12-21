@@ -1,7 +1,7 @@
 #pragma once
 
-#include <Engine4/Scene.h>
-#include <Engine4/SpriteComponent.h>
+#include <Engine4/SceneManagement/Scene.h>
+#include <Engine4/Rendering/SpriteComponent.h>
 
 #include "Components/PlayerController.h"
 #include "Components/HealthComponent.h"

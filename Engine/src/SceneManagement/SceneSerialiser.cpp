@@ -1,8 +1,9 @@
-#include "Engine4/SceneSerialiser.h"
-#include <Engine4/SpriteComponent.h>
+#include "Engine4/SceneManagement/SceneSerialiser.h"
+#include <Engine4/Rendering/SpriteComponent.h>
 #include <fstream>
 
-namespace engine4 {
+namespace engine4 
+{
     using json = nlohmann::json;
 
     // stores JSON loading and saving functions associated with custom component type
@@ -48,6 +49,7 @@ namespace engine4 {
                     Transform* transform = object.AddComponent<Transform>();
                     transform->Position = { entry.at("posX").get<float>(), entry.at("posY").get<float>() };
                     transform->Scale = { entry.value("scaleX", 1.0f), entry.value("scaleY", 1.0f) };
+                    transform->Rotation = entry.value("rotation", 0.0f);
                 }
                 else if (type == "PhysicsComponent") 
                 {
@@ -132,7 +134,8 @@ namespace engine4 {
                     ({
                         {"type", "Transform"},
                         {"posX", transform->Position.x}, {"posY", transform->Position.y},
-                        {"scaleX", transform->Scale.x}, {"scaleY", transform->Scale.y}    
+                        {"scaleX", transform->Scale.x}, {"scaleY", transform->Scale.y},
+                        {"rotation", transform->Rotation}
                     });
                 }
                 else if (const auto* physics = dynamic_cast<const PhysicsComponent*>(component.get()))

@@ -1,12 +1,17 @@
-#pragma once
-#include <Engine4/AudioSystem.h>
 
-namespace engine4game 
+#pragma once
+#include <Engine4/Audio/AudioSystem.h>
+#include <vector>
+#include <algorithm>
+
+namespace engine4game
 {
     class PlayerController : public engine4::Component
     {
     private:
         engine4::PhysicsComponent* physics = nullptr;
+
+        std::vector<engine4::PhysicsComponent*> groundContacts;
 
         bool moveUp = false;
         bool moveDown = false;
@@ -18,6 +23,7 @@ namespace engine4game
         bool jumpPressed = false;
         bool wasJumpPressed = false;
 
+        float jumpTolerance = 15.0f;
         float jumpForce = 200.0f;
 
     public:
@@ -61,10 +67,11 @@ namespace engine4game
 
             velocity.x = direction.x * moveSpeed;
 
-            // jump only when the jump has been pressed
-            if (moveUp && !wasJumpPressed)
+            // jump only when grounded and the jump has been pressed
+            if (moveUp && !wasJumpPressed && IsGrounded())
             {
                 velocity.y = -jumpForce;
+                groundContacts.clear();
                 engine.Audio().PlaySound("audio/jump.wav", 0.4f);
             }
 
@@ -82,6 +89,21 @@ namespace engine4game
             moveRight = right;
         }
 
+        // check whether player is grounded
+        bool IsGrounded() const { return !groundContacts.empty(); }
+
+        // add new ground contact
+        void AddGroundContact(engine4::PhysicsComponent* contact)
+        {
+            if (contact && std::find(groundContacts.begin(), groundContacts.end(), contact) == groundContacts.end())
+                groundContacts.push_back(contact);
+        }
+
+        // delete ground contact
+        void RemoveGroundContact(engine4::PhysicsComponent* contact) { std::erase(groundContacts, contact); }
+
+        void ClearGroundContacts() { groundContacts.clear(); }
+
         // only accept movement speeds that are >=0
         void SetMoveSpeed(float speed)
         {
@@ -89,15 +111,11 @@ namespace engine4game
                 moveSpeed = speed;
         }
 
-        std::string GetTypeName() const override
-        {
-            return "PlayerController";
-        }
+        std::string GetTypeName() const override { return "PlayerController"; }
 
-        float GetMoveSpeed()
-        {
-            return moveSpeed;
-        }
+        float GetMoveSpeed() { return moveSpeed; }
+
+        float GetJumpTolerance() const { return jumpTolerance; }
     };
 
 }

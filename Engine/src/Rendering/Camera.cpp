@@ -1,4 +1,4 @@
-#include "engine4/Camera.h"
+#include "Engine4/Rendering/Camera.h"
 
 namespace engine4
 {

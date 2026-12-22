@@ -6,6 +6,7 @@
 #include <Engine4/FileSystems/VFS.h>
 #include <Engine4/FileSystems/DFS.h>
 #include <Engine4/FileSystems/ZFS.h>
+#include <Engine4/Debug/Console.h>
 
 #include "ComponentRegister.cpp"
 
@@ -428,6 +429,10 @@ namespace engine4game
         // render scene and ImGui
         scene_.Render(engine);
         RenderImGui(engine);
+
+        // render debug console and reserve screen space
+        engine.Console().Render();
+        engine.SetConsoleReservedHeight(engine.Console().GetReservedHeight());
     }
 
     void DemoGame::RenderImGui(engine4::Engine& engine)

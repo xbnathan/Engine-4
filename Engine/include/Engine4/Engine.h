@@ -18,7 +18,8 @@ namespace engine4
     class VFS;
     class ResourceManager;
     class AudioSystem;
-    
+    class Console;
+
     // Application is what the end developer builds to use your engine.
     // Its lifetime is managed by the engine. The end developer respondes to the calls to Start, Render, etc
     class Application {
@@ -49,9 +50,11 @@ namespace engine4
         [[nodiscard]] ResourceManager& Resources() noexcept;
         [[nodiscard]] const std::filesystem::path& BasePath() const noexcept;
         [[nodiscard]] engine4::AudioSystem& Audio() noexcept;
+        [[nodiscard]] engine4::Console& Console() noexcept;
 
         void SetWindowSize(int width, int height);
         void SetFullscreen(bool fullscreen);
+        void SetConsoleReservedHeight(int height);
         void ToggleFullscreen();
         bool IsFullscreen() const noexcept;
 

@@ -42,7 +42,7 @@ namespace engine4
         std::unique_ptr<ResourceManager> resources;
         std::unique_ptr<Input> inputSystem;
         std::unique_ptr<AudioSystem> audioSystem;
-        std::unique_ptr<Console> console;
+        std::unique_ptr<engine4::Console> console;
 
         ~Impl() { Shutdown(); }
 
@@ -100,26 +100,21 @@ namespace engine4
 
     AudioSystem& Engine::Audio() noexcept { return *impl_->audioSystem; }
 
+    Console& Engine::Console() noexcept { return *impl_->console; }
+
     void Engine::SetWindowSize(int width, int height)
     {
         // only resize window when dimensions are valid
         if (impl_->window && width > 0 && height > 0) { SDL_SetWindowSize(impl_->window.get(), width, height); }
     }
 
-    void Engine::SetFullscreen(bool fullscreen)
-    {
-        if (impl_->window) { SDL_SetWindowFullscreen(impl_->window.get(), fullscreen); }
-    }
+    void Engine::SetFullscreen(bool fullscreen) { if (impl_->window) { SDL_SetWindowFullscreen(impl_->window.get(), fullscreen); } }
 
-    void Engine::ToggleFullscreen()
-    {
-        SetFullscreen(!IsFullscreen());
-    }
+    void Engine::SetConsoleReservedHeight(int height) { impl_->renderer->SetReservedBottomHeight(height); }
 
-    bool Engine::IsFullscreen() const noexcept
-    {
-        return impl_->window && (SDL_GetWindowFlags(impl_->window.get()) & SDL_WINDOW_FULLSCREEN);
-    }
+    void Engine::ToggleFullscreen() { SetFullscreen(!IsFullscreen()); }
+
+    bool Engine::IsFullscreen() const noexcept { return impl_->window && (SDL_GetWindowFlags(impl_->window.get()) & SDL_WINDOW_FULLSCREEN); }
 
     //This is mostly SDL boilerplate. Don't worry about it too much.
     bool Engine::Initialise(const char* title, int width, int height) 
@@ -169,7 +164,7 @@ namespace engine4
         if (!impl_->audioSystem->Initialise())
             std::fprintf(stderr, "Audio initialisation failed: %s\n", SDL_GetError());
 
-        impl_->console = std::make_unique<Console>();
+        impl_->console = std::make_unique<engine4::Console>();
 
         return true;
     }
@@ -227,15 +222,10 @@ namespace engine4
 
                 if (impl_->quit) break;
 
-                // reserve space for the debug console when it is visible
-                if (impl_->console) { impl_->renderer->SetReservedBottomHeight(impl_->console->GetReservedHeight()); }
-
                 // begin rendering current frame
                 impl_->renderer->BeginPass();
 
                 application.Render(*this);
-
-                if (impl_->console) { impl_->console->Render(); }
 
                 impl_->renderer->PresentFrame();
 

@@ -1,15 +1,21 @@
 ﻿{
   "configurations": [
     {
-      "name": "x64-Debug",
+      "name": "x64-Debug-Ninja",
       "generator": "Ninja",
       "configurationType": "Debug",
       "inheritEnvironments": [ "msvc_x64_x64" ],
-      "buildRoot": "${projectDir}\\out\\build\\${name}",
-      "installRoot": "${projectDir}\\out\\install\\${name}",
-      "cmakeCommandArgs": "",
-      "buildCommandArgs": "",
-      "ctestCommandArgs": "",
+      "buildRoot": "${projectDir}\\out\\ninja\\${name}",
+      "installRoot": "${projectDir}\\out\\install\\ninja",
+      "variables": []
+    },
+    {
+      "name": "x64-Debug-VS",
+      "generator": "Visual Studio 17 2022",
+      "configurationType": "Debug",
+      "inheritEnvironments": [ "msvc_x64_x64" ],
+      "buildRoot": "${projectDir}\\out\\vs\\${name}",
+      "installRoot": "${projectDir}\\out\\install\\vs",
       "variables": []
     }
   ]

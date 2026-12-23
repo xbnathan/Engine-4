@@ -1,17 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
 
-# NASM
-# set path to vendored NASM .exe
-set(ENGINE4_NASM_PATH "${CMAKE_CURRENT_SOURCE_DIR}/Vendor/NASM")
-set(ENGINE4_NASM_EXECUTABLE "${ENGINE4_NASM_PATH}/nasm.exe")
-
-if(NOT EXISTS "${ENGINE4_NASM_EXECUTABLE}")
-    message(FATAL_ERROR "NASM was not found in the Vendor directory.")
-endif()
-
-set(CMAKE_ASM_NASM_COMPILER "${ENGINE4_NASM_EXECUTABLE}" CACHE FILEPATH "NASM compiler" FORCE)
-set(ENV{NASM_PATH} "${ENGINE4_NASM_PATH}")
-
 project(Engine4 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -61,6 +49,17 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(spdlog)
 
+# NASM
+# set path to vendored NASM .exe
+set(ENGINE4_NASM_PATH "${CMAKE_CURRENT_SOURCE_DIR}/Vendor/NASM")
+set(ENGINE4_NASM_EXECUTABLE "${ENGINE4_NASM_PATH}/nasm.exe")
+
+if(NOT EXISTS "${ENGINE4_NASM_EXECUTABLE}")
+    message(FATAL_ERROR "NASM was not found in the Vendor directory.")
+endif()
+
+set(CMAKE_ASM_NASM_COMPILER "${ENGINE4_NASM_EXECUTABLE}" CACHE FILEPATH "NASM compiler" FORCE)
+set(ENV{NASM_PATH} "${ENGINE4_NASM_PATH}")
 
 # Perl
 # set path to vendored Perl .exe

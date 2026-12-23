@@ -32,22 +32,10 @@ bld/
 [Bb]in/
 !/Vendor/
 !/Vendor/perl/
-!/Vendor/perl/perl/
-!/Vendor/perl/perl/bin/
+!/Vendor/perl/**
 
 [Oo]bj/
 [Oo]ut/
-
-# CMake build directories
-out/
-build/
-cmake-build-*/
-
-# CMake generated files
-CMakeCache.txt
-CMakeFiles/
-cmake_install.cmake
-Makefile
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/

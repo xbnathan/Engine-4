@@ -84,7 +84,7 @@ sub AUTOLOAD {
 
 # tie returns the object, so the value returned to require will be true.
 tie %Config, 'Config', {
-    archlibexp => 'C:\\Dev\\Engine4\\Vendor\\perl\\lib',
+    archlibexp => 'C:\\test\\please3\\Vendor\\perl\\perl\\lib',
     archname => 'MSWin32-x64-multi-thread',
     cc => 'gcc',
     d_readlink => 'define',
@@ -96,14 +96,14 @@ tie %Config, 'Config', {
     inc_version_list => '',
     intsize => '4',
     ldlibpthname => '',
-    libpth => 'C:\\Dev\\Engine4\\Vendor\\c\\lib C:\\Dev\\Engine4\\Vendor\\c\\x86_64-w64-mingw32\\lib C:\\Dev\\Engine4\\Vendor\\c\\lib\\gcc\\x86_64-w64-mingw32\\13.2.0 C:\\Dev\\Engine4\\Vendor\\c\\x86_64-w64-mingw32\\lib C:\\Dev\\Engine4\\Vendor\\c\\lib\\gcc\\x86_64-w64-mingw32\\13.2.0',
+    libpth => 'C:\\test\\please3\\Vendor\\perl\\c\\lib C:\\test\\please3\\Vendor\\perl\\c\\x86_64-w64-mingw32\\lib C:\\test\\please3\\Vendor\\perl\\c\\lib\\gcc\\x86_64-w64-mingw32\\13.2.0 C:\\test\\please3\\Vendor\\perl\\c\\x86_64-w64-mingw32\\lib C:\\test\\please3\\Vendor\\perl\\c\\lib\\gcc\\x86_64-w64-mingw32\\13.2.0',
     osname => 'MSWin32',
     osvers => '10.0.26200.8893',
     path_sep => ';',
-    privlibexp => 'C:\\Dev\\Engine4\\Vendor\\perl\\lib',
-    scriptdir => 'C:\\Dev\\Engine4\\Vendor\\perl\\bin',
-    sitearchexp => 'C:\\Dev\\Engine4\\Vendor\\perl\\site\\lib',
-    sitelibexp => 'C:\\Dev\\Engine4\\Vendor\\perl\\site\\lib',
+    privlibexp => 'C:\\test\\please3\\Vendor\\perl\\perl\\lib',
+    scriptdir => 'C:\\test\\please3\\Vendor\\perl\\perl\\bin',
+    sitearchexp => 'C:\\test\\please3\\Vendor\\perl\\perl\\site\\lib',
+    sitelibexp => 'C:\\test\\please3\\Vendor\\perl\\perl\\site\\lib',
     so => 'dll',
     useithreads => 'define',
     usevendorprefix => 'define',

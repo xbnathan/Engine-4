@@ -1235,7 +1235,7 @@
  *	This symbol contains the ~name expanded version of ARCHLIB, to be used
  *	in programs that are not prepared to deal with ~ expansion at run-time.
  */
-#define ARCHLIB "C:\\Dev\\Engine4\\Vendor\\perl\\lib"		/**/
+#define ARCHLIB "C:\\test\\please3\\Vendor\\perl\\perl\\lib"		/**/
 /*#define ARCHLIB_EXP ""	/ **/
 
 /* BIN:
@@ -1250,8 +1250,8 @@
  *	This symbol, if defined, indicates that we'd like to relocate entries
  *	in @INC at run time based on the location of the perl binary.
  */
-#define BIN "C:\\Dev\\Engine4\\Vendor\\perl\\bin"	/**/
-#define BIN_EXP "C:\\Dev\\Engine4\\Vendor\\perl\\bin"	/**/
+#define BIN "C:\\test\\please3\\Vendor\\perl\\perl\\bin"	/**/
+#define BIN_EXP "C:\\test\\please3\\Vendor\\perl\\perl\\bin"	/**/
 #define PERL_RELOCATABLE_INC "undef"		/**/
 
 /* PERL_INC_VERSION_LIST:
@@ -1289,7 +1289,7 @@
  *	This symbol contains the ~name expanded version of PRIVLIB, to be used
  *	in programs that are not prepared to deal with ~ expansion at run-time.
  */
-#define PRIVLIB "C:\\Dev\\Engine4\\Vendor\\perl\\lib"		/**/
+#define PRIVLIB "C:\\test\\please3\\Vendor\\perl\\perl\\lib"		/**/
 #define PRIVLIB_EXP (PerlEnv_lib_path(PERL_VERSION_STRING, NULL))	/**/
 
 /* SITEARCH:
@@ -1307,7 +1307,7 @@
  *	This symbol contains the ~name expanded version of SITEARCH, to be used
  *	in programs that are not prepared to deal with ~ expansion at run-time.
  */
-#define SITEARCH "C:\\Dev\\Engine4\\Vendor\\perl\\site\\lib"		/**/
+#define SITEARCH "C:\\test\\please3\\Vendor\\perl\\perl\\site\\lib"		/**/
 /*#define SITEARCH_EXP ""	/ **/
 
 /* SITELIB:
@@ -1330,7 +1330,7 @@
  *	removed.  The elements in inc_version_list (inc_version_list.U) can
  *	be tacked onto this variable to generate a list of directories to search.
  */
-#define SITELIB "C:\\Dev\\Engine4\\Vendor\\perl\\site\\lib"		/**/
+#define SITELIB "C:\\test\\please3\\Vendor\\perl\\perl\\site\\lib"		/**/
 #define SITELIB_EXP (PerlEnv_sitelib_path(PERL_VERSION_STRING, NULL))	/**/
 #define SITELIB_STEM ""		/**/
 
@@ -1349,8 +1349,8 @@
  *	This symbol contains the ~name expanded version of PERL_VENDORARCH, to be used
  *	in programs that are not prepared to deal with ~ expansion at run-time.
  */
-#define PERL_VENDORARCH "C:\\Dev\\Engine4\\Vendor\\perl\\vendor\\lib"		/**/
-#define PERL_VENDORARCH_EXP "C:\\Dev\\Engine4\\Vendor\\perl\\vendor\\lib"		/**/
+#define PERL_VENDORARCH "C:\\test\\please3\\Vendor\\perl\\perl\\vendor\\lib"		/**/
+#define PERL_VENDORARCH_EXP "C:\\test\\please3\\Vendor\\perl\\perl\\vendor\\lib"		/**/
 
 /* PERL_VENDORLIB_EXP:
  *	This symbol contains the ~name expanded version of VENDORLIB, to be used
@@ -1361,7 +1361,7 @@
  *	removed.  The elements in inc_version_list (inc_version_list.U) can
  *	be tacked onto this variable to generate a list of directories to search.
  */
-#define PERL_VENDORLIB_EXP "C:\\Dev\\Engine4\\Vendor\\perl\\vendor\\lib"		/**/
+#define PERL_VENDORLIB_EXP "C:\\test\\please3\\Vendor\\perl\\perl\\vendor\\lib"		/**/
 #define PERL_VENDORLIB_STEM ""		/**/
 
 /* OSNAME:

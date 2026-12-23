@@ -13,7 +13,7 @@
 @rem ';
 #!perl
 #line 16
-    eval 'exec C:\Dev\Engine4\Vendor\perl\bin\perl.exe -S $0 ${1+"$@"}'
+    eval 'exec C:\test\please3\Vendor\perl\perl\bin\perl.exe -S $0 ${1+"$@"}'
         if 0; # ^ Run only under a shell
 
 # perlivp v5.42.3
@@ -59,7 +59,7 @@ my $pass__total = 0;
 my $error_total = 0;
 my $tests_total = 0;
 
-my $perlpath = 'C:\Dev\Engine4\Vendor\perl\bin\perl.exe';
+my $perlpath = 'C:\test\please3\Vendor\perl\perl\bin\perl.exe';
 my $useithreads = 'define';
 
 print "## Checking Perl binary via variable '\$perlpath' = $perlpath.\n" if $opt{'p'};

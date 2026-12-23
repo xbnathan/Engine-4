@@ -204,14 +204,6 @@ target_include_directories(Engine PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURC
 target_include_directories(Engine PUBLIC Engine/include)
 target_include_directories(Game PUBLIC Game/include)
 
-target_include_directories(Log PUBLIC Log/include ${CMAKE_CURRENT_SOURCE_DIR}/Engine/include)
-
-
-target_include_directories(Engine PUBLIC
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-    ${CMAKE_CURRENT_SOURCE_DIR}/Engine/include
-)
-
 target_include_directories(Game PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/Game/include
 )

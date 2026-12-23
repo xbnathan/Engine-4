@@ -1,7 +1,7 @@
 #pragma once
 
-namespace engine4game {
-
+namespace engine4game 
+{
     class EnemyComponent : public engine4::Component
     {
     private:

@@ -43,10 +43,10 @@ namespace engine4game
         // register damage component
         engine4::SceneSerialiser::RegisterComponent("DamageComponent",
 
-            [](engine4::GameObject& object, const nlohmann::json& entry)
+            [](engine4::GameObject& object, const nlohmann::json& data)
             {
                 auto* damage = object.AddComponent<DamageComponent>();
-                damage->SetDamage(entry.value("damage", 10.0f));
+                damage->SetDamage(data.value("damage", 10.0f));
             },
 
             [](const engine4::GameObject& object)

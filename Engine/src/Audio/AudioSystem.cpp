@@ -10,7 +10,7 @@ namespace engine4
 
     bool AudioSystem::Initialise()
     {
-        // avoid initialising the audio system more than once
+        // avoid initialising audio system more than once
         if (device_ != 0)
             return true;
 
@@ -18,17 +18,17 @@ namespace engine4
         if (!SDL_InitSubSystem(SDL_INIT_AUDIO))
             return false;
 
-        // open the default audio playback device
+        // open default audio playback device
         device_ = SDL_OpenAudioDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
 
-        // clean up if the audio device couldn't be opened
+        // clean up if audio device couldn't be opened
         if (device_ == 0)
         {
             SDL_QuitSubSystem(SDL_INIT_AUDIO);
             return false;
         }
 
-        // retrieve the format supported by the audio device
+        // retrieve format supported by audio device
         if (!SDL_GetAudioDeviceFormat(device_, &deviceSpec_, nullptr))
         {
             SDL_CloseAudioDevice(device_);

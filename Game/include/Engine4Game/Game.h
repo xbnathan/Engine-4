@@ -37,5 +37,7 @@ namespace engine4game
 
         // keeps track of enemy IDs
         int nextEnemyID = 1;
+
+        float cameraZoom = 1.f;
     };
 }

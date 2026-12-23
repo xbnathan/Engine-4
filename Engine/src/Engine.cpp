@@ -34,6 +34,8 @@ namespace engine4
         bool running = false;
         bool sdlInitialised = false;
         bool quit = false;
+
+        float currentFPS = 0.0f;
         bool vsyncEnabled = false;
 
         VFS fileSystem;
@@ -166,6 +168,9 @@ namespace engine4
 
         impl_->console = std::make_unique<engine4::Console>();
 
+        // connect console commands to engine functionality
+        impl_->console->SetCommandCallbacks([this]() { return impl_->currentFPS; }, [this]() { Quit(); }, [this](float volume) { Audio().SetMasterVolume(volume); });
+
         return true;
     }
 
@@ -208,6 +213,10 @@ namespace engine4
                 // calculate time elapsed since previous frame
                 const auto now = Clock::now();
                 const double elapsed = std::chrono::duration<double>(now - previousTime).count();
+
+                // calculate current frame rate
+                if (elapsed > 0.0) { impl_->currentFPS = static_cast<float>(1.0 / elapsed); }
+
                 previousTime = now;
 
                 // accumulate elapsed time for fixed updates

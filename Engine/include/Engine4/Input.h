@@ -54,6 +54,16 @@ namespace engine4 {
         Unknown
     };
 
+    enum class MouseButton
+    {
+        Left = 1,
+        Middle = 2,
+        Right = 3,
+        X1 = 4,
+        X2 = 5,
+        Unknown = 0
+    };
+
 	class ENGINE_API Input final {
 	public:
 		void Update() noexcept;
@@ -62,6 +72,14 @@ namespace engine4 {
 		bool IsKeyDown(Key key) const noexcept;
 		bool IsKeyPressed(Key key) const noexcept;
 		bool IsKeyReleased(Key key) const noexcept;
+
+        // handle mouse button presses
+        bool IsMouseButtonDown(MouseButton button) const noexcept;
+        bool IsMouseButtonPressed(MouseButton button) const noexcept;
+        bool IsMouseButtonReleased(MouseButton button) const noexcept;
+
+        bool IsKeyboardCaptured() const;
+        bool IsMouseCaptured() const;
 
         void EndFixedUpdate() noexcept;
 
@@ -72,5 +90,11 @@ namespace engine4 {
         std::array<bool, SDL_SCANCODE_COUNT> currentKeystate_{};
         std::array<bool, SDL_SCANCODE_COUNT> pressedKeystate_{};
         std::array<bool, SDL_SCANCODE_COUNT> releasedKeystate_{};
+
+        // all possible mouse button states
+        std::array<bool, 6> prevMouseState_{};
+        std::array<bool, 6> currentMouseState_{};
+        std::array<bool, 6> pressedMouseState_{};
+        std::array<bool, 6> releasedMouseState_{};
 	};
 }

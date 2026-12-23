@@ -19,7 +19,7 @@ namespace engine4
         bool started = false;
         bool updating = false;
 
-        std::uint64_t Id;
+        std::uint64_t ID = 0;
         std::string Name;
 
         // stores parent and child relationships between game objects
@@ -59,13 +59,13 @@ namespace engine4
 
     public:
         GameObject() = default;
-        GameObject(std::uint64_t id, std::string name) : Id(id), Name(std::move(name)) {};
+        GameObject(std::uint64_t id, std::string name) : ID(id), Name(std::move(name)) {};
         ~GameObject() = default;
 
         GameObject(const GameObject&) = delete;
         GameObject& operator=(const GameObject&) = delete;
 
-        std::uint64_t GetId() const noexcept { return Id; }
+        std::uint64_t GetID() const noexcept { return ID; }
         const std::string& GetName() const noexcept { return Name; }
         const std::vector<std::unique_ptr<Component>>& GetComponents() const noexcept { return Components; }
 

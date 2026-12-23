@@ -3,7 +3,6 @@
   "objects": [
     {
       "name": "Player",
-      "active": true,
       "components": [
         {
           "type": "Transform",
@@ -61,7 +60,6 @@
     },
     {
       "name": "Floor",
-      "active": true,
       "components": [
         {
           "type": "Transform",
@@ -94,7 +92,7 @@
         {
           "type": "Transform",
           "posX": 0,
-          "posY": -500,
+          "posY": -200,
           "scaleX": 1,
           "scaleY": 1,
           "rotation": 0
@@ -102,20 +100,19 @@
         {
           "type": "Sprite",
           "texture": "zipAssets/Textures/background.gif",
-          "width": 1000,
-          "height": 1250,
+          "width": 1700,
+          "height": 750,
           "layer": 0
         }
       ]
     },
     {
       "name": "Platform",
-      "active": true,
       "components": [
         {
           "type": "Transform",
-          "posX": 200,
-          "posY": -150,
+          "posX": 730,
+          "posY": 100,
           "scaleX": 1,
           "scaleY": 1,
           "rotation": 0
@@ -142,8 +139,8 @@
       "components": [
         {
           "type": "Transform",
-          "posX": 225,
-          "posY": -200,
+          "posX": 770,
+          "posY": 50,
           "scaleX": 1,
           "scaleY": 1,
           "rotation": 0
@@ -168,12 +165,11 @@
     },
     {
       "name": "Wall",
-      "active": true,
       "components": [
         {
           "type": "Transform",
-          "posX": 600,
-          "posY": -350,
+          "posX": 1130,
+          "posY": -100,
           "scaleX": 1,
           "scaleY": 1,
           "rotation": 0
@@ -200,8 +196,8 @@
       "components": [
         {
           "type": "Transform",
-          "posX": 550,
-          "posY": -200,
+          "posX": 1080,
+          "posY": 50,
           "scaleX": 1,
           "scaleY": 1,
           "rotation": 0

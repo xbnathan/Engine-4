@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <functional>
 
 namespace engine4
 {
@@ -19,6 +20,8 @@ namespace engine4
         // returns or changes amount of screen space reserved for console
         int GetReservedHeight() const;
         void SetReservedHeight(int height);
+
+        void SetCommandCallbacks(std::function<float()> getFPS, std::function<void()> quitGame, std::function<void(float)> setVolume);
 
         void Render();
 

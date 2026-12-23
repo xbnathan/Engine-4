@@ -1,5 +1,7 @@
 #include <Engine4/Input.h>
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_mouse.h>
+#include <imgui.h>
 
 namespace engine4 {
 
@@ -83,19 +85,34 @@ namespace engine4 {
     void Input::Update() noexcept
     {
         int keyCount = 0;
+
+        // retrieve current key states
         const bool* keyboard = SDL_GetKeyboardState(&keyCount);
 
-        if (!keyboard) return;
-
-        for (int i = 0; i < SDL_SCANCODE_COUNT; ++i)
+        if (keyboard)
         {
-            prevKeystate_[i] = currentKeystate_[i];
-            currentKeystate_[i] = i < keyCount ? keyboard[i] : false;
-            pressedKeystate_[i] = pressedKeystate_[i] || (currentKeystate_[i] && !prevKeystate_[i]);
-            releasedKeystate_[i] = releasedKeystate_[i] || (!currentKeystate_[i] && prevKeystate_[i]);
+            for (int i = 0; i < SDL_SCANCODE_COUNT; ++i)
+            {
+                prevKeystate_[i] = currentKeystate_[i];
+                currentKeystate_[i] = i < keyCount ? keyboard[i] : false;
+                pressedKeystate_[i] = pressedKeystate_[i] || (currentKeystate_[i] && !prevKeystate_[i]);
+                releasedKeystate_[i] = releasedKeystate_[i] || (!currentKeystate_[i] && prevKeystate_[i]);
+            }
+        }
+
+        // retrieve current mouse button states
+        const SDL_MouseButtonFlags mouse = SDL_GetMouseState(nullptr, nullptr);
+
+        for (int i = SDL_BUTTON_LEFT; i <= SDL_BUTTON_X2; ++i)
+        {
+            prevMouseState_[i] = currentMouseState_[i];
+            currentMouseState_[i] = (mouse & SDL_BUTTON_MASK(i)) != 0;
+            pressedMouseState_[i] = pressedMouseState_[i] || (currentMouseState_[i] && !prevMouseState_[i]);
+            releasedMouseState_[i] = releasedMouseState_[i] || (!currentMouseState_[i] && prevMouseState_[i]);
         }
     }
 
+    // key state checks
     bool Input::IsKeyDown(Key key) const noexcept
     {
         const auto scancode = ToScancode(key);
@@ -120,9 +137,40 @@ namespace engine4 {
         return releasedKeystate_[scancode];
     }
 
-    void engine4::Input::EndFixedUpdate() noexcept
+    // mouse state checks
+    bool Input::IsMouseButtonDown(MouseButton button) const noexcept
+    {
+        const auto index = static_cast<size_t>(button);
+        if (index == 0 || index >= currentMouseState_.size()) return false;
+
+        return currentMouseState_[index];
+    }
+
+    bool Input::IsMouseButtonPressed(MouseButton button) const noexcept
+    {
+        const auto index = static_cast<size_t>(button);
+        if (index == 0 || index >= pressedMouseState_.size()) return false;
+
+        return pressedMouseState_[index];
+    }
+
+    bool Input::IsMouseButtonReleased(MouseButton button) const noexcept
+    {
+        const auto index = static_cast<size_t>(button);
+        if (index == 0 || index >= releasedMouseState_.size()) return false;
+
+        return releasedMouseState_[index];
+    }
+
+    bool Input::IsKeyboardCaptured() const { return ImGui::GetIO().WantCaptureKeyboard; }
+
+    bool Input::IsMouseCaptured() const { return ImGui::GetIO().WantCaptureMouse; }
+
+    void Input::EndFixedUpdate() noexcept
     {
         pressedKeystate_.fill(false);
         releasedKeystate_.fill(false);
+        pressedMouseState_.fill(false);
+        releasedMouseState_.fill(false);
     }
 }

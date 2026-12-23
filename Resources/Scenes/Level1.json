@@ -3,7 +3,6 @@
   "objects": [
     {
       "name": "Player",
-      "active": true,
       "components": [
         {
           "type": "Transform",
@@ -61,7 +60,6 @@
     },
     {
       "name": "Floor",
-      "active": true,
       "components": [
         {
           "type": "Transform",
@@ -142,7 +140,6 @@
     },
     {
       "name": "Platform",
-      "active": true,
       "components": [
         {
           "type": "Transform",
@@ -171,7 +168,6 @@
     },
     {
       "name": "Floor2",
-      "active": true,
       "components": [
         {
           "type": "Transform",
@@ -229,7 +225,6 @@
     },
     {
       "name": "Platform2",
-      "active": true,
       "components": [
         {
           "type": "Transform",

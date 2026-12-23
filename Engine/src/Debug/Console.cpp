@@ -9,15 +9,35 @@ namespace engine4
     class ConsoleTerminalHelper : public ImTerm::basic_spdlog_terminal_helper<ConsoleTerminalHelper, void, std::mutex>
     {
     public:
+        inline static std::function<float()> getFPSCallback;
+        inline static std::function<void()> quitCallback;
+        inline static std::function<void(float)> volumeCallback;
+
         ConsoleTerminalHelper()
         {
             // register commands available in console
+            add_command_({ "help ", "Displays available commands", Help, NoCompletion });
             add_command_({ "clear ", "Clears the console", Clear, NoCompletion });
             add_command_({ "echo ", "Prints text to the console", Echo, NoCompletion });
+            add_command_({ "fps ", "Displays current frame rate", FPS, NoCompletion });
+            add_command_({ "quit ", "Closes the game", Quit, NoCompletion });
+            add_command_({ "set_volume ", "Changes game volume", SetVolume, NoCompletion });
         }
 
         // disables command suggestions
         static std::vector<std::string> NoCompletion(argument_type&) { return {}; }
+
+        static void Help(argument_type& arg)
+        {
+            // display available console commands
+            arg.term.add_text("Available commands:");
+            arg.term.add_text("help - Displays available commands");
+            arg.term.add_text("clear - Clears the console");
+            arg.term.add_text("echo - Prints text to the console");
+            arg.term.add_text("fps - Displays current frame rate");
+            arg.term.add_text("quit - Closes the game");
+            arg.term.add_text("set_volume - Changes master volume (0.0 - 1.0)");
+        }
 
         static void Clear(argument_type& arg)
         {
@@ -35,6 +55,35 @@ namespace engine4
 
             // display message in terminal
             arg.term.add_text(std::move(message));
+        }
+
+        static void FPS(argument_type& arg)
+        {
+            // display current engine frame rate
+            if (getFPSCallback) { arg.term.add_text("FPS: " + std::to_string(static_cast<int>(getFPSCallback()))); }
+        }
+
+        static void Quit(argument_type& arg)
+        {
+            // request engine shutdown
+            if (quitCallback) { quitCallback(); arg.term.add_text("Shutting down engine..."); }
+        }
+
+        static void SetVolume(argument_type& arg)
+        {
+            if (arg.command_line.size() < 2) { arg.term.add_text("Usage: set_volume <0.0 - 1.0>"); return; }
+
+            try {
+                // parse requested master volume
+                float volume = std::stof(arg.command_line[1]);
+
+                // validate volume range
+                if (volume < 0.0f || volume > 1.0f) { arg.term.add_text("Volume must be between 0.0 and 1.0."); return; }
+
+                // apply requested master volume
+                if (volumeCallback) { volumeCallback(volume); arg.term.add_text("Master volume set to " + std::to_string(static_cast<int>(volume * 100.0f)) + "%"); }
+            }
+            catch (...) { arg.term.add_text("Invalid volume value."); }
         }
     };
 
@@ -63,6 +112,9 @@ namespace engine4
             // allow terminal window to be resized
             terminal.allow_x_resize();
             terminal.allow_y_resize();
+
+            // position autocomplete suggestions above the command input
+            terminal.set_autocomplete_pos(ImTerm::position::up);
 
             if (!engineLogger || !gameLogger) { throw std::runtime_error("Log::Init() must be called before creating the Console."); }
 
@@ -107,9 +159,14 @@ namespace engine4
         return impl_->visible ? impl_->reservedHeight : 0;
     }
 
-    void Console::SetReservedHeight(int height)
+    void Console::SetReservedHeight(int height) { impl_->reservedHeight = height; }
+
+    void Console::SetCommandCallbacks(std::function<float()> getFPS, std::function<void()> quitGame, std::function<void(float)> setVolume)
     {
-        impl_->reservedHeight = height;
+        // connect console commands to engine functionality
+        ConsoleTerminalHelper::getFPSCallback = std::move(getFPS);
+        ConsoleTerminalHelper::quitCallback = std::move(quitGame);
+        ConsoleTerminalHelper::volumeCallback = std::move(setVolume);
     }
 
     void Console::Render()

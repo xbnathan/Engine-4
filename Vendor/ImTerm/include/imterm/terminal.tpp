@@ -824,27 +824,28 @@ void terminal<TerminalHelper>::handle_unfocus() noexcept {
 
 template <typename TerminalHelper>
 void terminal<TerminalHelper>::show_autocomplete() noexcept {
-	constexpr ImGuiWindowFlags overlay_flags = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar
-	                                           | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_AlwaysAutoResize
-	                                           | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav;
-	if (m_autocomplete_pos == position::nowhere) {
-		return;
+    constexpr ImGuiWindowFlags overlay_flags = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar
+                                               | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_AlwaysAutoResize
+                                               | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav;
+    if (m_autocomplete_pos == position::nowhere) { 
+	return; 
 	}
 
-	if ((m_input_text_id == ImGui::GetActiveID() || m_should_take_focus) && (!m_current_autocomplete.empty() || !m_current_autocomplete_strings.empty())) {
-		m_has_focus = true;
+    if (m_current_autocomplete.empty() && m_current_autocomplete_strings.empty()) { return; }
 
-		ImGui::SetNextWindowBgAlpha(0.9f);
-		ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-		ImGui::SetNextWindowFocus();
+    if (m_input_text_id == ImGui::GetActiveID() || m_should_take_focus) {
+        m_has_focus = true;
 
-		ImVec2 auto_complete_pos = ImGui::GetItemRectMin();
+        ImGui::SetNextWindowBgAlpha(0.9f);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 
-		if (m_autocomplete_pos == position::up) {
-			auto_complete_pos.y -= (ImGui::CalcTextSize("a").y + ImGui::GetStyle().FramePadding.y) * 2.f;
-		} else {
-			auto_complete_pos.y = ImGui::GetItemRectMax().y;
-		}
+        ImVec2 auto_complete_pos = ImGui::GetItemRectMin();
+
+        if (m_autocomplete_pos == position::up) {
+            auto_complete_pos.y -= (ImGui::CalcTextSize("a").y + ImGui::GetStyle().FramePadding.y) * 2.f;
+        } else {
+            auto_complete_pos.y = ImGui::GetItemRectMax().y;
+        }
 
 		ImVec2 auto_complete_max_size = ImGui::GetItemRectSize();
 		auto_complete_max_size.y = -1.f;
